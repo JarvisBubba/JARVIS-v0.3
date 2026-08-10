@@ -1,212 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%2300f3ff' stroke-width='8'/><circle cx='50' cy='50' r='15' fill='%2300f3ff'/></svg>">
-<meta property="og:title" content="J.A.R.V.I.S. // Stark Terminal">
-<meta property="og:description" content="A living Stark HUD in your browser. Voice commands, AI uplink, global comms channel.">
-<meta property="og:image" content="https://jarvisbubba.github.io/JARVIS-v0.3/screenshots/hud.png">
-  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. // STARK TERMINAL v1.0</title>
+<title>J.A.R.V.I.S. // STARK TERMINAL v2.0</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%2335c4ff' stroke-width='8'/><circle cx='50' cy='50' r='15' fill='%2335c4ff'/></svg>">
+<meta property="og:title" content="J.A.R.V.I.S. // Stark Terminal">
+<meta property="og:description" content="A living Stark HUD in your browser. Voice commands, AI uplink, global comms.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#35c4ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#04080f;--panel:rgba(8,20,38,.82);--cyan:#00f3ff;--blue:#0088ff;--gold:#f2a900;
-  --red:#ff3366;--green:#00ffcc;--text:#dfe8f2;--font:'Share Tech Mono',monospace;--head:'Orbitron',sans-serif;
-}
+:root{--bg:#02060c;--panel:rgba(4,18,34,.85);--cyan:#35c4ff;--blue:#1976d2;--gold:#f2a900;--red:#ff3366;--green:#00ffcc;--text:#dfe8f2;--font:'Share Tech Mono',monospace;--head:'Orbitron',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;transition:background .6s;
-  background-image:radial-gradient(ellipse at 50% 40%,rgba(0,136,255,.10),transparent 65%),
-  linear-gradient(rgba(0,243,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(0,243,255,.028) 1px,transparent 1px);
-  background-size:auto,24px 24px,24px 24px}
-body.targeting-active{--cyan:#ff3366;--blue:#ff7799;--gold:#ff9db0;--bg:#150409;--green:#ff3366}
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+background-image:radial-gradient(ellipse at 50% 45%,rgba(25,118,210,.12),transparent 60%),linear-gradient(rgba(53,196,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(53,196,255,.03) 1px,transparent 1px);background-size:auto,24px 24px,24px 24px}
+body[data-theme="warmachine"]{--cyan:#cfd8dc;--blue:#78909c;--gold:#ff5252;--green:#eceff1}
+body[data-theme="hulkbuster"]{--cyan:#ffd54f;--blue:#ff8f00;--gold:#ffe082;--green:#ffca28}
+body[data-theme="stealth"]{--cyan:#ff3366;--blue:#b71c1c;--gold:#ff8a80;--green:#ff5252;--bg:#0a0208}
+body.targeting-active{--cyan:#ff3366;--blue:#b71c1c;--gold:#ff9db0;--bg:#150409;--green:#ff3366}
 .hidden{display:none!important}
-.flex{display:flex}.gap{gap:10px}
+.flex{display:flex}.gap{gap:8px}
 .text-cyan{color:var(--cyan)}.text-gold{color:var(--gold)}.text-red{color:var(--red)}
-
-#scanlines{position:fixed;inset:0;pointer-events:none;z-index:70;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
-#scanlines::after{content:'';position:absolute;left:0;right:0;height:160px;top:-25%;
-  background:linear-gradient(180deg,transparent,rgba(0,243,255,.05),transparent);animation:sweep 9s linear infinite}
-body.targeting-active #scanlines::before{content:'';position:fixed;inset:0;
-  background:radial-gradient(ellipse at center,transparent 52%,rgba(255,51,102,.22));animation:pulse 1.6s infinite}
+#scanlines{position:fixed;inset:0;pointer-events:none;z-index:70;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
+#scanlines::after{content:'';position:absolute;left:0;right:0;height:160px;top:-25%;background:linear-gradient(180deg,transparent,rgba(53,196,255,.05),transparent);animation:sweep 9s linear infinite}
 @keyframes sweep{to{top:125%}}
-
-/* boot */
-#boot-overlay{position:fixed;inset:0;background:var(--bg);z-index:2000;cursor:pointer;
-  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px}
+#toasts{position:fixed;top:14px;right:14px;z-index:3000;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--panel);border:1px solid var(--gold);color:var(--gold);padding:10px 16px;font-size:13px;box-shadow:0 0 20px rgba(242,169,0,.3);animation:toastIn .4s ease,toastOut .4s ease 3.2s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+#boot-overlay{position:fixed;inset:0;background:var(--bg);z-index:2000;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px}
 #boot-lines{width:min(620px,90%);font-size:14px;color:var(--cyan);line-height:2}
 #boot-bar{width:min(620px,90%);height:4px;background:rgba(255,255,255,.08)}
-#boot-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));
-  box-shadow:0 0 12px var(--cyan);transition:width .3s ease}
+#boot-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 12px var(--cyan);transition:width .3s}
 .skip{color:var(--gold);letter-spacing:4px;font-size:11px;animation:pulse 1.5s infinite}
-
-/* overlays */
-.overlay{position:fixed;inset:0;background:rgba(4,8,15,.88);backdrop-filter:blur(8px);z-index:1000;
-  display:flex;justify-content:center;align-items:center;animation:fadeIn .35s ease}
+.overlay{position:fixed;inset:0;background:rgba(2,6,12,.9);backdrop-filter:blur(8px);z-index:1000;display:flex;justify-content:center;align-items:center;animation:fadeIn .3s}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{background:var(--panel);border:1px solid var(--cyan);padding:38px;width:92%;max-width:540px;position:relative;
-  box-shadow:0 0 50px rgba(0,243,255,.14),inset 0 0 80px rgba(0,243,255,.04);
-  animation:modalIn .45s cubic-bezier(.2,.9,.3,1.15)}
-@keyframes modalIn{0%{opacity:0;transform:scale(.9) translateY(16px)}100%{opacity:1;transform:none}}
-.modal::before,.modal::after{content:'';position:absolute;width:16px;height:16px;transition:.4s}
+.modal{background:var(--panel);border:1px solid var(--cyan);padding:34px;width:92%;max-width:540px;position:relative;box-shadow:0 0 50px rgba(53,196,255,.15);animation:modalIn .4s cubic-bezier(.2,.9,.3,1.15);max-height:90vh;overflow-y:auto}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:none}}
+.modal::before,.modal::after{content:'';position:absolute;width:16px;height:16px}
 .modal::before{top:-2px;left:-2px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
 .modal::after{bottom:-2px;right:-2px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
-.modal h2{font-family:var(--head);color:var(--cyan);letter-spacing:3px;margin-bottom:22px;font-size:20px;animation:holo 5s infinite}
-.input-group{margin-bottom:15px}
-.input-group label{display:block;font-size:11px;color:var(--gold);margin-bottom:5px;letter-spacing:2px}
-.input-group input,.input-group select{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--blue);
-  color:var(--text);padding:10px;font-family:var(--font);font-size:15px;transition:.2s}
-.input-group input:focus,.input-group select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 14px rgba(0,243,255,.35)}
+.modal h2{font-family:var(--head);color:var(--cyan);letter-spacing:3px;margin-bottom:20px;font-size:19px}
+.input-group{margin-bottom:14px}
+.input-group label{display:block;font-size:11px;color:var(--gold);margin-bottom:4px;letter-spacing:2px}
+.input-group input,.input-group select{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--blue);color:var(--text);padding:9px;font-family:var(--font);font-size:14px}
+.input-group input:focus,.input-group select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(53,196,255,.35)}
 .check{display:flex;align-items:center;gap:8px;color:var(--cyan);font-size:13px;cursor:pointer}
-.check input{accent-color:var(--cyan);width:15px;height:15px}
-.btn{background:rgba(0,243,255,.05);border:1px solid var(--cyan);color:var(--cyan);padding:11px 22px;
-  font-family:var(--head);font-size:12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;
-  text-decoration:none;display:inline-block;transition:.18s;position:relative;overflow:hidden}
-.btn::after{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .45s}
-.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 20px var(--cyan)}
-.btn:hover::after{left:130%}
+.check input{accent-color:var(--cyan)}
+.btn{background:rgba(53,196,255,.05);border:1px solid var(--cyan);color:var(--cyan);padding:10px 18px;font-family:var(--head);font-size:11px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;text-decoration:none;display:inline-block;transition:.18s;position:relative;overflow:hidden}
+.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 18px var(--cyan)}
 .btn:active{transform:scale(.94)}
-.btn-gold{border-color:var(--gold);color:var(--gold);background:rgba(242,169,0,.05)}
-.btn-gold:hover{background:var(--gold);color:var(--bg);box-shadow:0 0 20px var(--gold)}
-.btn-red{border-color:var(--red);color:var(--red);background:rgba(255,51,102,.05)}
-.btn-red:hover{background:var(--red);color:#fff;box-shadow:0 0 20px var(--red)}
-.link-btn{background:none;border:none;color:var(--blue);text-decoration:underline;cursor:pointer;font-family:var(--font);font-size:13px;margin-top:10px}
-
-/* HUD */
-#hud{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;padding:14px;gap:12px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-  border-bottom:2px solid var(--cyan);padding-bottom:10px;transition:border-color .5s;animation:panelIn .6s ease backwards}
-.logo{font-family:var(--head);font-size:24px;color:var(--cyan);text-shadow:0 0 16px var(--cyan);transition:.5s;animation:holo 4s infinite}
+.btn-gold{border-color:var(--gold);color:var(--gold)}
+.btn-gold:hover{background:var(--gold);color:var(--bg)}
+.btn-red{border-color:var(--red);color:var(--red)}
+.btn-red:hover{background:var(--red);color:#fff}
+.link-btn{background:none;border:none;color:var(--blue);text-decoration:underline;cursor:pointer;font-family:var(--font);font-size:13px;margin-top:8px}
+/* HUD DENSE GRID */
+#hud{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;padding:10px;gap:8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--cyan);padding-bottom:8px}
+.logo{font-family:var(--head);font-size:20px;color:var(--cyan);text-shadow:0 0 16px var(--cyan);animation:holo 4s infinite}
 @keyframes holo{0%,91%,94%,97%,100%{opacity:1}92%{opacity:.45}95%{opacity:.7}}
-.status-bar{display:flex;gap:18px;font-size:13px;color:var(--gold);flex-wrap:wrap;align-items:center}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;animation:pulse 2s infinite}
-.dot.g{background:var(--green);box-shadow:0 0 8px var(--green)}
-.dot.y{background:var(--gold);box-shadow:0 0 8px var(--gold)}
-
-.hud-grid{flex:1;display:grid;grid-template-columns:1fr 2.1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
-.panel{background:var(--panel);border:1px solid rgba(0,136,255,.35);padding:14px;position:relative;
-  display:flex;flex-direction:column;overflow:hidden;transition:border-color .5s,box-shadow .3s;
-  animation:panelIn .6s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-.hud-grid>.panel:nth-of-type(1){animation-delay:.08s}.hud-grid>.panel:nth-of-type(2){animation-delay:.16s}
-.hud-grid>.panel:nth-of-type(3){animation-delay:.24s}.hud-grid>.panel:nth-of-type(4){animation-delay:.32s}
-.hud-grid>.panel:nth-of-type(5){animation-delay:.4s}
-.bottom-strip>.panel:nth-of-type(1){animation-delay:.5s}.bottom-strip>.panel:nth-of-type(2){animation-delay:.58s}
-.bottom-strip>.panel:nth-of-type(3){animation-delay:.66s}.bottom-strip>.panel:nth-of-type(4){animation-delay:.74s}
-.panel:hover{box-shadow:0 0 24px rgba(0,243,255,.15)}
-.panel::before,.panel::after{content:'';position:absolute;width:10px;height:10px;transition:.4s}
+.status-bar{display:flex;gap:14px;font-size:12px;color:var(--gold);flex-wrap:wrap;align-items:center}
+.idcard{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--cyan);padding:6px 12px;box-shadow:0 0 16px rgba(53,196,255,.2)}
+.idcard .av{width:34px;height:34px;border-radius:50%;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:var(--head);color:var(--cyan);font-size:13px;background:rgba(53,196,255,.1)}
+.idcard .nm{font-size:12px;line-height:1.5}
+.idcard .nm b{color:var(--cyan)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.panel{background:var(--panel);border:1px solid rgba(25,118,210,.4);padding:10px;position:relative;display:flex;flex-direction:column;overflow:hidden;transition:border-color .5s;animation:panelIn .6s ease backwards}
+@keyframes panelIn{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.panel::before,.panel::after{content:'';position:absolute;width:9px;height:9px}
 .panel::before{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
 .panel::after{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
-.panel:hover::before,.panel:hover::after{width:22px;height:22px}
-.panel-title{font-family:var(--head);font-size:11px;color:var(--gold);letter-spacing:2px;
-  border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between}
-.stat-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px}
+.panel-title{font-family:var(--head);font-size:9px;color:var(--gold);letter-spacing:2px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px;margin-bottom:6px;display:flex;justify-content:space-between}
+.stat-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
 .stat-val{color:var(--cyan);font-weight:bold}
-
-.bar{height:6px;background:rgba(255,255,255,.08);margin:2px 0 10px}
-.bar i{display:block;height:100%;width:98%;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 10px var(--cyan)}
-
-.reactor{position:relative;width:92px;height:92px;margin:auto}
-.ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(0,243,255,.35);border-top-color:var(--cyan);animation:spin 3s linear infinite}
-.ring.r2{inset:12px;border-color:rgba(0,136,255,.3);border-top-color:var(--blue);animation-duration:2s;animation-direction:reverse}
-.ring.r3{inset:26px;border-color:rgba(0,243,255,.25);border-top-color:var(--cyan);animation-duration:1.2s}
-.ring-ping{position:absolute;inset:0;border-radius:50%;border:2px solid var(--cyan);animation:ringPing 2.4s ease-out infinite}
-@keyframes ringPing{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.35);opacity:0}}
-.core-dot{position:absolute;inset:38px;border-radius:50%;background:radial-gradient(circle,#fff,var(--cyan));box-shadow:0 0 24px var(--cyan);animation:pulse 2s infinite}
-body.overdrive .ring{animation-duration:.35s}
-body.overdrive .ring.r2{animation-duration:.25s}
-body.overdrive .ring.r3{animation-duration:.18s}
-body.overdrive .core-dot{box-shadow:0 0 70px var(--gold);background:radial-gradient(circle,#fff,var(--gold))}
-
-.radar{position:relative;width:104px;height:104px;margin:4px auto;border-radius:50%;overflow:hidden;
-  border:1px solid rgba(0,243,255,.4);
-  background:repeating-radial-gradient(circle,transparent 0 16px,rgba(0,243,255,.12) 16px 17px)}
-.radar::after{content:'';position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from 0deg,rgba(0,243,255,.45),transparent 70deg);animation:spin 4s linear infinite}
-.radar::before{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(0,243,255,.5);animation:ringPing 3s ease-out infinite}
-.blip{position:absolute;top:50%;left:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-
-.console-panel{grid-column:2;grid-row:1/3;border-color:var(--cyan)}
-#console-feed{flex:1;background:rgba(0,0,0,.6);padding:14px;overflow-y:auto;font-size:14px;line-height:1.7;
-  margin-bottom:10px;border:1px solid rgba(0,243,255,.2)}
-.log-line{margin-bottom:5px;animation:slideIn .25s ease}
+.bars{display:flex;gap:3px;align-items:flex-end;height:44px}
+.bars i{flex:1;background:linear-gradient(180deg,var(--cyan),var(--blue));transition:height .7s ease;min-height:4px;box-shadow:0 0 6px rgba(53,196,255,.4)}
+.spark{width:100%;height:44px}
+.hexdump{font-size:9px;color:var(--blue);line-height:1.5;letter-spacing:1px;overflow:hidden;opacity:.85}
+.main-grid{flex:1;display:grid;grid-template-columns:290px 1fr 320px;gap:8px;min-height:0}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+/* REACTOR CENTER */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.reactor-big{position:relative;width:min(48vh,460px);aspect-ratio:1}
+.rb{position:absolute;border-radius:50%}
+.rb1{inset:0;border:2px dashed rgba(53,196,255,.5);animation:spin 40s linear infinite}
+.rb2{inset:5%;border:1px solid rgba(53,196,255,.35);border-top:3px solid var(--cyan);animation:spin 8s linear infinite}
+.rb3{inset:11%;border:2px dotted rgba(53,196,255,.4);animation:spin 24s linear infinite reverse}
+.rb4{inset:17%;border:1px solid rgba(25,118,210,.5);border-bottom:3px solid var(--blue);animation:spin 12s linear infinite reverse}
+.rb5{inset:23%;border:1px dashed rgba(53,196,255,.4);animation:spin 18s linear infinite}
+.orb{position:absolute;inset:5%;animation:spin 6s linear infinite}
+.orb::before{content:'';position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.orb.o2{inset:17%;animation-duration:9s;animation-direction:reverse}
+.orb.o2::before{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.core-tri{position:absolute;inset:30%;clip-path:polygon(50% 10%,90% 84%,10% 84%);background:radial-gradient(circle at 50% 62%,#fff 0%,var(--cyan) 40%,rgba(53,196,255,.15) 75%);filter:drop-shadow(0 0 30px var(--cyan));animation:pulse 2.4s infinite}
+.core-tri::after{content:'';position:absolute;inset:18%;clip-path:polygon(50% 10%,90% 84%,10% 84%);background:var(--bg)}
+body.overdrive .rb2,body.overdrive .rb4{animation-duration:1s}
+body.overdrive .core-tri{filter:drop-shadow(0 0 60px var(--gold))}
+.stark-banner{font-family:var(--head);font-size:clamp(14px,2.4vw,26px);letter-spacing:6px;color:var(--cyan);text-shadow:0 0 20px var(--cyan);border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);padding:6px 40px;transform:skewX(-8deg);animation:holo 6s infinite}
+/* console */
+#console-feed{flex:1;background:rgba(0,0,0,.6);padding:10px;overflow-y:auto;font-size:12px;line-height:1.6;margin-bottom:6px;border:1px solid rgba(53,196,255,.2);min-height:80px}
+.log-line{margin-bottom:4px;animation:slideIn .25s ease}
 #console-feed .log-line:last-child::after{content:' ▌';color:var(--cyan);animation:blink 1s step-end infinite}
 .log-user{color:#fff}.log-jarvis{color:var(--cyan)}.log-error{color:var(--red)}.log-system{color:var(--gold);font-style:italic}
-#chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chip{background:rgba(0,136,255,.12);border:1px solid rgba(0,136,255,.5);color:var(--blue);font-size:11px;
-  padding:4px 10px;cursor:pointer;transition:.15s;font-family:var(--font)}
-.chip:hover{background:var(--blue);color:var(--bg);box-shadow:0 0 10px var(--blue)}
-.console-input-area{display:flex;gap:8px}
-#cmd-input{flex:1;background:rgba(0,0,0,.8);border:1px solid var(--blue);color:#fff;padding:12px;font-family:var(--font);font-size:15px}
-#cmd-input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 14px rgba(0,243,255,.3)}
-.mic-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);width:44px;cursor:pointer;font-size:17px;transition:.2s}
-.mic-btn:hover{background:var(--gold);color:var(--bg)}
+#chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.chip{background:rgba(25,118,210,.15);border:1px solid rgba(25,118,210,.6);color:var(--blue);font-size:10px;padding:3px 8px;cursor:pointer}
+.chip:hover{background:var(--blue);color:var(--bg)}
+.console-input-area{display:flex;gap:6px}
+#cmd-input{flex:1;background:rgba(0,0,0,.8);border:1px solid var(--blue);color:#fff;padding:9px;font-family:var(--font);font-size:13px;min-width:0}
+#cmd-input:focus{outline:none;border-color:var(--cyan)}
+.mic-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);width:38px;cursor:pointer;transition:.2s}
 .mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1s infinite}
-
-.bottom-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;height:112px}
-.mini{font-size:12px;overflow:hidden}
-#databus{color:var(--blue);letter-spacing:2px;font-size:11px;word-break:break-all;opacity:.8}
-#cipher-feed{overflow:hidden;font-size:11px;color:var(--blue);opacity:.85;line-height:1.6}
-#cipher-feed div{animation:slideIn .3s ease}
-
-.target-reticle{position:fixed;top:-60px;left:-60px;width:120px;height:120px;border:2px solid var(--red);border-radius:50%;
-  pointer-events:none;opacity:0;transition:opacity .3s;z-index:50;
-  box-shadow:0 0 30px var(--red),inset 0 0 20px rgba(255,51,102,.3)}
+.bigclock{font-family:var(--head);font-size:30px;color:var(--cyan);text-shadow:0 0 14px var(--cyan);letter-spacing:2px}
+.classified{color:var(--red);font-size:10px;line-height:1.8;letter-spacing:1px}
+.target-reticle{position:fixed;top:-60px;left:-60px;width:120px;height:120px;border:2px solid var(--red);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s;z-index:50;box-shadow:0 0 30px var(--red)}
 .r-spin{position:absolute;inset:-16px;animation:spin 8s linear infinite}
 .r-spin::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--red)}
 .r-spin::after{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--red)}
 body.targeting-active .target-reticle{opacity:.85}
-
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes slideIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes slideIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes blink{50%{opacity:0}}
 .blink{animation:blink 1s step-end infinite}
-::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}::-webkit-scrollbar-thumb{background:var(--blue)}
-@media(max-width:950px){.hud-grid{grid-template-columns:1fr;grid-template-rows:auto;overflow-y:auto}
-.console-panel{grid-column:1;grid-row:auto;min-height:340px}.bottom-strip{grid-template-columns:1fr 1fr;height:auto}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}::-webkit-scrollbar-thumb{background:var(--blue)}
+@media(max-width:1100px){.main-grid{grid-template-columns:1fr;overflow-y:auto}.strip{grid-template-columns:1fr 1fr}.reactor-big{width:min(60vw,340px)}}
 </style>
 </head>
 <body>
-<canvas id="stars"></canvas>
 <div id="scanlines"></div>
-
-<div id="boot-overlay" class="hidden">
-  <div id="boot-lines"></div>
-  <div id="boot-bar"><i id="boot-fill"></i></div>
-  <div class="skip">CLICK TO SKIP</div>
-</div>
-
+<div id="toasts"></div>
+<div id="boot-overlay" class="hidden"><div id="boot-lines"></div><div id="boot-bar"><i id="boot-fill"></i></div><div class="skip">CLICK TO SKIP</div></div>
 <div class="target-reticle" id="reticle"><div class="r-spin"></div></div>
 <div id="access-overlay" class="overlay"><div class="modal" id="access-modal"></div></div>
 <div id="admin-overlay" class="overlay hidden"><div class="modal"><div id="admin-body"></div></div></div>
-
 <div id="settings-overlay" class="overlay hidden">
-  <div class="modal" style="max-width:600px">
+  <div class="modal">
     <h2>⚙ SYSTEM SETTINGS</h2>
     <div class="input-group"><label>ASSISTANT DESIGNATION</label><input id="set-name" value="J.A.R.V.I.S."></div>
     <div class="input-group"><label>ADDRESS USER AS</label><input id="set-user" value="Sir"></div>
     <div class="input-group"><label>PERSONALITY MATRIX</label>
-      <select id="set-personality">
-        <option value="Butler">Butler (Formal)</option><option value="Snark">Snark (Sarcastic)</option>
-        <option value="Pirate">Pirate (Nautical)</option><option value="Hype">Hype (Energetic)</option>
-      </select></div>
-    <div class="flex gap" style="margin-bottom:16px">
+      <select id="set-personality"><option>Butler</option><option>Snark</option><option>Pirate</option><option>Hype</option></select></div>
+    <div class="input-group"><label>HUD THEME</label>
+      <select id="set-theme"><option value="mark7">Mark VII (Cyan)</option><option value="warmachine">War Machine (Steel)</option><option value="hulkbuster">Hulkbuster (Gold)</option><option value="stealth">Stealth (Crimson)</option></select></div>
+    <div class="flex gap" style="margin-bottom:14px">
       <label class="check"><input type="checkbox" id="set-voice"> VOICE REPLIES</label>
-      <label class="check"><input type="checkbox" id="set-sounds" checked> INTERFACE SOUNDS</label>
+      <label class="check"><input type="checkbox" id="set-sounds" checked> SOUNDS</label>
     </div>
     <div class="input-group"><label>GEMINI UPLINK API KEY — OPTIONAL</label>
       <input type="password" id="set-gemini" placeholder="Leave blank for LOCAL mode...">
       <small style="color:var(--blue)">Free key at aistudio.google.com · stored locally</small></div>
-    <div id="gem-test-result" style="font-size:12px;margin-bottom:12px"></div>
+    <div id="gem-test-result" style="font-size:12px;margin-bottom:10px"></div>
+    <div class="classified" style="border:1px dashed var(--red);padding:8px;margin-bottom:12px">
+      v0.3 BETA — CLASSIFIED<br>▓▓▓▓▓ uplink protocol · Project U▓▓▓▓<br>Neural ▓▓▓ sync · ▓▓-grade encryption</div>
     <div class="flex gap">
       <button class="btn" onclick="saveSettings()">SAVE</button>
       <button class="btn btn-gold" onclick="testGemini()">TEST</button>
@@ -221,9 +171,13 @@ body.targeting-active .target-reticle{opacity:.85}
     <div class="logo">J.A.R.V.I.S.</div>
     <div class="status-bar">
       <span>⚠ STARK PROTOCOL</span>
-      <span><span class="dot g"></span>CORE: ONLINE</span>
-      <span><span class="dot y"></span>UPLINK: <span id="hud-uplink">LOCAL</span></span>
+      <span>CORE: <span class="text-cyan">ONLINE</span></span>
+      <span>UPLINK: <span id="hud-uplink">LOCAL</span></span>
       <span id="utc-clock" class="text-cyan">--:--:-- UTC</span>
+    </div>
+    <div class="idcard">
+      <div class="av" id="id-avatar">--</div>
+      <div class="nm"><b>J.A.R.V.I.S. // MK VII</b><br>User: <span id="id-user">Sir</span> · CLR <span id="id-clearance">1</span><br><small style="color:var(--gold)" id="id-since"></small></div>
     </div>
     <div class="flex gap">
       <button class="btn" onclick="toggleTargeting()">◎ TARGET</button>
@@ -232,259 +186,207 @@ body.targeting-active .target-reticle{opacity:.85}
     </div>
   </header>
 
-  <div class="hud-grid">
-    <div class="panel">
-      <div class="panel-title">CORE OUTPUT <span>▮</span></div>
-      <div class="stat-row"><span>CORE LOAD</span><span class="stat-val" id="stat-core">98%</span></div>
-      <div class="bar"><i id="core-bar"></i></div>
-      <div class="stat-row"><span>THRUSTERS</span><span class="stat-val">STBY</span></div>
-      <div class="stat-row"><span>AUX SYSTEMS</span><span class="stat-val text-cyan">OK</span></div>
-    </div>
+  <div class="strip">
+    <div class="panel"><div class="panel-title">CPU CLUSTERS</div><div class="bars" data-bars></div></div>
+    <div class="panel"><div class="panel-title">NET TRAFFIC UP</div><canvas class="spark" data-spark></canvas></div>
+    <div class="panel"><div class="panel-title">MEM ALLOCATION</div><div class="bars" data-bars></div></div>
+    <div class="panel"><div class="panel-title">NET TRAFFIC DN</div><canvas class="spark" data-spark></canvas></div>
+  </div>
 
-    <div class="panel console-panel">
-      <div class="panel-title">COMMAND CONSOLE <span class="blink">_</span></div>
-      <div id="console-feed"></div>
-      <div id="chips"></div>
-      <div class="console-input-area">
-        <input id="cmd-input" placeholder="ENTER COMMAND OR QUERY... (↑↓ history)" autocomplete="off">
-        <button class="btn" onclick="handleSend()">SEND</button>
-        <button class="mic-btn" id="mic-btn">🎤</button>
+  <div class="main-grid">
+    <div class="col">
+      <div class="panel" style="flex:1">
+        <div class="panel-title">COMMAND CONSOLE <span class="blink">_</span></div>
+        <div id="console-feed"></div>
+        <div id="chips"></div>
+        <div class="console-input-area">
+          <input id="cmd-input" placeholder="COMMAND / QUERY (↑↓ history)" autocomplete="off">
+          <button class="btn" onclick="handleSend()">SEND</button>
+          <button class="mic-btn" id="mic-btn">🎤</button>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-title">PROXIMITY</div>
+        <div class="stat-row"><span>CONTACTS</span><span class="stat-val">2</span></div>
+        <div class="stat-row"><span>THREAT</span><span class="stat-val text-cyan">NONE</span></div>
+        <div class="stat-row"><span>ARC REACTOR</span><span class="stat-val text-gold">MARK VII</span></div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">PROXIMITY SCAN <span>▮</span></div>
-      <div class="radar"><div class="blip" id="blip1"></div><div class="blip" id="blip2"></div></div>
-      <div class="stat-row"><span>CONTACTS</span><span class="stat-val">2</span></div>
-      <div class="stat-row"><span>THREAT</span><span class="stat-val text-cyan">NONE</span></div>
+    <div class="stage">
+      <div class="reactor-big">
+        <div class="rb rb1"></div><div class="rb rb2"></div><div class="rb rb3"></div><div class="rb rb4"></div><div class="rb rb5"></div>
+        <div class="orb"></div><div class="orb o2"></div>
+        <div class="core-tri"></div>
+      </div>
+      <div class="stark-banner">STARK INDUSTRIES</div>
     </div>
 
-    <div class="panel">
-      <div class="panel-title">ARC REACTOR — MARK VII <span>▮</span></div>
-      <div class="reactor"><div class="ring-ping"></div><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core-dot"></div></div>
-      <div class="stat-row" style="justify-content:center;margin-top:8px"><span class="text-gold">STANDBY</span></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title">ENVIRONMENT <span>▮</span></div>
-      <div class="stat-row"><span>EXT TEMP</span><span class="stat-val" id="stat-temp">30°C</span></div>
-      <div class="stat-row"><span>HUMIDITY</span><span class="stat-val" id="stat-humid">42%</span></div>
-      <div class="stat-row"><span>PRESSURE</span><span class="stat-val" id="stat-press">1013 hPa</span></div>
+    <div class="col">
+      <div class="panel"><div class="panel-title">CHRONO</div>
+        <div class="bigclock" id="big-clock">--:--:--</div>
+        <div id="chrono-date" style="color:var(--gold);font-size:10px"></div></div>
+      <div class="panel"><div class="panel-title">ENVIRONMENT — MALIBU</div>
+        <div class="stat-row"><span style="font-size:18px;color:var(--cyan)">30°C</span><span class="stat-val">Fair</span></div>
+        <div class="stat-row"><span>Humidity</span><span class="stat-val" id="stat-humid">42%</span></div>
+        <div class="stat-row"><span>Wind</span><span class="stat-val">17 ST SSW</span></div>
+        <div class="stat-row"><span>Pressure</span><span class="stat-val" id="stat-press">1013 hPa</span></div>
+        <div class="stat-row"><span>Sunrise / Sunset</span><span class="stat-val">05:20 / 20:04</span></div>
+        <div class="stat-row"><span>Moon</span><span class="stat-val">Waning Crescent</span></div></div>
+      <div class="panel"><div class="panel-title">MISSION TOOLS</div>
+        <div class="stat-row"><span>MALIBU</span><span class="stat-val" id="wc-la">--:--</span></div>
+        <div class="stat-row"><span>NEW YORK</span><span class="stat-val" id="wc-ny">--:--</span></div>
+        <div class="stat-row"><span>SOKOVIA</span><span class="stat-val" id="wc-sk">--:--</span></div>
+        <div class="stat-row"><span>MISSION CLOCK</span><span class="stat-val" id="stopwatch">00:00</span></div>
+        <div class="flex gap">
+          <button class="btn" style="padding:4px 8px" onclick="swToggle()">START/STOP</button>
+          <button class="btn" style="padding:4px 8px" onclick="swReset()">RESET</button></div></div>
+      <div class="panel"><div class="panel-title">SYS HEX DUMP</div><div class="hexdump" id="databus"></div></div>
     </div>
   </div>
 
-  <div class="bottom-strip">
-    <div class="panel mini"><div class="panel-title">DATA BUS</div><div id="databus"></div></div>
-    <div class="panel mini"><div class="panel-title">CHRONO</div>
-      <div id="chrono-time" class="text-cyan" style="font-size:20px">--:--:--</div>
-      <div id="chrono-date" style="color:var(--gold);font-size:11px"></div></div>
-    <div class="panel mini"><div class="panel-title">CIPHER FEED</div><div id="cipher-feed"></div></div>
-    <div class="panel mini"><div class="panel-title">UPLINK ARRAY</div>
+  <div class="strip">
+    <div class="panel"><div class="panel-title">DATA BUS</div><div class="hexdump" id="databus2"></div></div>
+    <div class="panel"><div class="panel-title">CIPHER FEED</div><div class="hexdump" id="cipher-feed"></div></div>
+    <div class="panel"><div class="panel-title">UPLINK ARRAY</div>
       <div class="stat-row"><span>SAT-7 · AES-256</span><span class="stat-val" id="up-packets">0</span></div>
-      <div class="stat-row"><span>X:<span id="up-x">0000</span> Y:<span id="up-y">0000</span></span>
-        <span class="stat-val">RNG:<span id="up-range">--</span></span></div>
-      <div class="stat-row"><span>TGT-MODE v2.4</span><span class="stat-val text-gold">LOCK:<span id="up-lock">--</span></span></div>
-    </div>
+      <div class="stat-row"><span>X:<span id="up-x">0000</span> Y:<span id="up-y">0000</span></span><span class="stat-val">RNG:<span id="up-range">--</span></span></div>
+      <div class="stat-row"><span>TGT-MODE v2.4</span><span class="stat-val text-gold">LOCK:<span id="up-lock">--</span></span></div></div>
+    <div class="panel"><div class="panel-title">OPERATOR RECORD</div>
+      <div class="stat-row"><span>ACHIEVEMENTS</span><span class="stat-val" id="ach-count">0/7</span></div>
+      <div class="stat-row"><span>COMMANDS</span><span class="stat-val" id="cmd-count">0</span></div>
+      <div class="stat-row"><span>v0.3 BETA</span><span class="stat-val text-red">CLASSIFIED</span></div></div>
   </div>
 </main>
 
 <script>
-// ================= J.A.R.V.I.S. v1.0 BUTTER =================
+// ============ J.A.R.V.I.S. v2.0 MARK VII DENSE ============
 var $=function(id){return document.getElementById(id)};
 var state={
   access:localStorage.getItem('jarvis_access')||'login',
   adminMode:localStorage.getItem('jarvis_admin_mode')||'everyone',
-  settings:JSON.parse(localStorage.getItem('jarvis_settings'))||{name:'J.A.R.V.I.S.',user:'Sir',personality:'Butler',geminiKey:'',voice:false,sounds:true},
+  settings:JSON.parse(localStorage.getItem('jarvis_settings'))||{name:'J.A.R.V.I.S.',user:'Sir',personality:'Butler',theme:'mark7',geminiKey:'',voice:false,sounds:true},
   targeting:false
 };
 function save(k,v){localStorage.setItem(k,v)}
+document.body.dataset.theme=state.settings.theme;
+if(!localStorage.getItem('jarvis_enlist'))save('jarvis_enlist',new Date().toISOString().slice(0,10));
 
-// ---------- audio ----------
+// achievements
+var ACH={boot:'System Online',root:'Root Access',over:'Overdrive',sharp:'Sharpshooter',vet:'Veteran Operator',eng:'Engineer',contact:'First Contact'};
+var unlocked=JSON.parse(localStorage.getItem('jarvis_ach')||'{}');
+function unlock(id){
+  if(unlocked[id])return;unlocked[id]=1;save('jarvis_ach',JSON.stringify(unlocked));
+  var t=document.createElement('div');t.className='toast';t.textContent='🏆 '+ACH[id]+' unlocked';
+  $('toasts').appendChild(t);setTimeout(function(){t.remove()},3800);
+  blip(1000);refreshID();
+}
+if(localStorage.getItem('jarvis_ach_chat'))unlock('contact');
+function refreshID(){
+  var n=Object.keys(unlocked).length;
+  $('ach-count').textContent=n+'/7';
+  $('id-clearance').textContent=Math.min(1+n,10);
+  $('id-user').textContent=state.settings.user;
+  $('id-avatar').textContent=(state.settings.user||'--').slice(0,2).toUpperCase();
+  $('id-since').textContent='ENLISTED '+localStorage.getItem('jarvis_enlist');
+}
+
+// audio
 var audioCtx=null;
 function ensureAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
-document.addEventListener('click',ensureAudio,{once:true});
-document.addEventListener('keydown',ensureAudio,{once:true});
+document.addEventListener('click',ensureAudio,{once:true});document.addEventListener('keydown',ensureAudio,{once:true});
 function blip(f){if(!state.settings.sounds||!audioCtx)return;var o=audioCtx.createOscillator(),g=audioCtx.createGain();
 o.type='sine';o.frequency.value=f||880;g.gain.setValueAtTime(.06,audioCtx.currentTime);
 g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.12);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.13);}
 function speak(t){if(!state.settings.voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();
 var u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.pitch=.9;speechSynthesis.speak(u);}
 
-// ---------- particle field ----------
-var cv=$('stars'),cx2=cv.getContext('2d'),pts=[];
-function sizeCv(){cv.width=innerWidth;cv.height=innerHeight;}
-addEventListener('resize',sizeCv);sizeCv();
-for(var pi=0;pi<70;pi++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,z:Math.random()*1.4+.3,
-  vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18});
-function drawStars(){
-  cx2.clearRect(0,0,cv.width,cv.height);
-  var col=state.targeting?'255,51,102':'0,243,255';
-  for(var i=0;i<pts.length;i++){var p=pts[i];
-    p.x+=p.vx;p.y+=p.vy;
-    if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;
-    if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;
-    cx2.fillStyle='rgba('+col+','+(0.12+p.z*0.25)+')';
-    cx2.beginPath();cx2.arc(p.x,p.y,p.z,0,6.283);cx2.fill();
-  }
-}
-
-// ---------- boot ----------
+// boot
 var bootDone=false,bootTimer=null;
-var BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK',
-'> Loading personality matrix......... OK','> Arc reactor coupling............... 98%',
-'> Establishing SAT-7 uplink.......... LINKED','> Arming HUD optics.................. DONE','> Welcome, '+state.settings.user+'.'];
+var BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK','> Loading personality matrix......... OK','> Arc reactor coupling............... 98%','> Establishing SAT-7 uplink.......... LINKED','> Arming HUD optics.................. DONE','> Welcome, '+state.settings.user+'.'];
 var GLYPHS='!<>-_\\/[]{}=+*^?#01';
-function scrambleTo(el,text){
-  var frame=0,total=text.length,dur=Math.max(12,total*1.1);
-  var iv=setInterval(function(){
-    frame++;var reveal=Math.floor((frame/dur)*total);var out='';
-    for(var i=0;i<total;i++){out+=i<reveal?text[i]:(text[i]===' '?' ':GLYPHS[Math.random()*GLYPHS.length|0]);}
-    el.textContent=out;
-    if(reveal>=total){clearInterval(iv);el.textContent=text;}
-  },16);
-}
-function runBoot(){
-  $('boot-overlay').classList.remove('hidden');
-  var i=0;$('boot-lines').innerHTML='';$('boot-fill').style.width='0%';
-  bootTimer=setInterval(function(){
-    if(i>=BOOT_LINES.length)return finishBoot();
-    var d=document.createElement('div');$('boot-lines').appendChild(d);
-    scrambleTo(d,BOOT_LINES[i]);blip(400+i*60);i++;
-    $('boot-fill').style.width=Math.round(i/BOOT_LINES.length*100)+'%';
-  },340);
-}
-function finishBoot(){
-  if(bootDone)return;bootDone=true;clearInterval(bootTimer);
-  $('boot-overlay').classList.add('hidden');startSystems();
-}
+function scrambleTo(el,text){var frame=0,total=text.length,dur=Math.max(12,total*1.1);
+var iv=setInterval(function(){frame++;var reveal=Math.floor((frame/dur)*total);var out='';
+for(var i=0;i<total;i++){out+=i<reveal?text[i]:(text[i]===' '?' ':GLYPHS[Math.random()*GLYPHS.length|0]);}
+el.textContent=out;if(reveal>=total){clearInterval(iv);el.textContent=text;}},16);}
+function runBoot(){$('boot-overlay').classList.remove('hidden');var i=0;$('boot-lines').innerHTML='';$('boot-fill').style.width='0%';
+bootTimer=setInterval(function(){if(i>=BOOT_LINES.length)return finishBoot();
+var d=document.createElement('div');$('boot-lines').appendChild(d);scrambleTo(d,BOOT_LINES[i]);blip(400+i*60);i++;
+$('boot-fill').style.width=Math.round(i/BOOT_LINES.length*100)+'%';},340);}
+function finishBoot(){if(bootDone)return;bootDone=true;clearInterval(bootTimer);
+$('boot-overlay').classList.add('hidden');unlock('boot');startSystems();}
 $('boot-overlay').addEventListener('click',finishBoot);
 
-// ---------- access gate ----------
-function enterHUD(){
-  $('access-overlay').classList.add('hidden');
-  $('hud').classList.remove('hidden');
-  if(bootDone)startSystems();else runBoot();
-}
+// access
+function enterHUD(){$('access-overlay').classList.add('hidden');$('hud').classList.remove('hidden');
+if(bootDone)startSystems();else runBoot();}
 function renderAccess(){
   if(state.access==='granted'||state.adminMode==='everyone')return enterHUD();
   $('hud').classList.add('hidden');$('access-overlay').classList.remove('hidden');
   var h='';
-  if(state.access==='login'){h='<h2>ACCESS TERMINAL</h2>'+
-    '<div class="input-group"><label>USER ID</label><input value="TonyStark"></div>'+
-    '<div class="input-group"><label>PASSKEY</label><input type="password" value="********"></div>'+
-    '<button class="btn" style="width:100%" onclick="signIn()">SIGN IN</button>'+
-    '<div class="flex gap" style="justify-content:center">'+
-    '<button class="link-btn" onclick="view(\'request\')">Request Access</button>'+
-    '<button class="link-btn" onclick="view(\'create\')">Create Account</button></div>'+
-    '<p style="font-size:11px;color:#556;text-align:center;margin-top:18px">Konami Code (↑↑↓↓←→←→BA) → Admin</p>';}
-  else if(state.access==='request'){h='<h2>REQUEST ACCESS</h2>'+
-    '<div class="input-group"><label>FULL NAME</label><input id="req-name"></div>'+
-    '<div class="input-group"><label>REASON FOR ENTRY</label><input id="req-reason"></div>'+
-    '<button class="btn" style="width:100%" onclick="submitRequest()">SUBMIT REQUEST</button>'+
-    '<button class="link-btn" onclick="view(\'login\')">Back</button>';}
-  else if(state.access==='create'){h='<h2>CREATE ACCOUNT</h2>'+
-    '<div class="input-group"><label>FULL NAME</label><input id="req-name"></div>'+
-    '<div class="input-group"><label>CHOOSE PASSKEY</label><input type="password"></div>'+
-    '<button class="btn" style="width:100%" onclick="createAccount()">CREATE & ENTER</button>'+
-    '<button class="link-btn" onclick="view(\'login\')">Back</button>';}
-  else if(state.access==='pending'){h='<h2 class="text-gold">PENDING</h2>'+
-    '<p>Your request is awaiting admin approval.</p>'+
-    '<p style="margin-top:8px;font-size:13px;color:#8fa">This terminal unlocks automatically the moment you are approved.</p>'+
-    '<button class="link-btn" onclick="view(\'login\')">Back</button>';}
-  else if(state.access==='denied'){h='<h2 class="text-red">DENIED</h2>'+
-    '<p>Your request was denied by an admin.</p>'+
-    '<button class="btn" style="width:100%;margin-top:14px" onclick="view(\'request\')">SUBMIT NEW REQUEST</button>';}
+  if(state.access==='login'){h='<h2>ACCESS TERMINAL</h2><div class="input-group"><label>USER ID</label><input value="TonyStark"></div><div class="input-group"><label>PASSKEY</label><input type="password" value="********"></div><button class="btn" style="width:100%" onclick="signIn()">SIGN IN</button><div class="flex gap" style="justify-content:center"><button class="link-btn" onclick="view(\'request\')">Request Access</button><button class="link-btn" onclick="view(\'create\')">Create Account</button></div><p style="font-size:11px;color:#556;text-align:center;margin-top:16px">Konami Code (↑↑↓↓←→←→BA) → Admin</p>';}
+  else if(state.access==='request'){h='<h2>REQUEST ACCESS</h2><div class="input-group"><label>FULL NAME</label><input id="req-name"></div><div class="input-group"><label>REASON</label><input id="req-reason"></div><button class="btn" style="width:100%" onclick="submitRequest()">SUBMIT REQUEST</button><button class="link-btn" onclick="view(\'login\')">Back</button>';}
+  else if(state.access==='create'){h='<h2>CREATE ACCOUNT</h2><div class="input-group"><label>FULL NAME</label><input id="req-name"></div><div class="input-group"><label>PASSKEY</label><input type="password"></div><button class="btn" style="width:100%" onclick="createAccount()">CREATE & ENTER</button><button class="link-btn" onclick="view(\'login\')">Back</button>';}
+  else if(state.access==='pending'){h='<h2 class="text-gold">PENDING</h2><p>Your request is awaiting admin approval.</p><button class="link-btn" onclick="view(\'login\')">Back</button>';}
+  else if(state.access==='denied'){h='<h2 class="text-red">DENIED</h2><p>Your request was denied by an admin.</p><button class="btn" style="width:100%;margin-top:12px" onclick="view(\'request\')">SUBMIT NEW REQUEST</button>';}
   $('access-modal').innerHTML=h;
 }
 function view(v){state.access=v;renderAccess();}
 function signIn(){state.access='granted';save('jarvis_access','granted');renderAccess();}
 function createAccount(){state.access='granted';save('jarvis_access','granted');renderAccess();}
-function submitRequest(){
-  var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
-  var nm=$('req-name')?($('req-name').value||'Unknown'):'Unknown';
-  var rs=$('req-reason')?($('req-reason').value||'-'):'-';
-  reqs.push({id:Date.now(),name:nm,reason:rs,time:new Date().toTimeString().slice(0,5),status:'pending'});
-  save('jarvis_requests',JSON.stringify(reqs));
-  state.access='pending';save('jarvis_access','pending');renderAccess();
-}
+function submitRequest(){var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+reqs.push({id:Date.now(),name:($('req-name')?$('req-name').value||'Unknown':'Unknown'),reason:($('req-reason')?$('req-reason').value||'-':'-'),time:new Date().toTimeString().slice(0,5),status:'pending'});
+save('jarvis_requests',JSON.stringify(reqs));state.access='pending';save('jarvis_access','pending');renderAccess();}
 
-// ---------- admin ----------
-var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-var kIdx=0;
+// admin
+var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];var kIdx=0;
 document.addEventListener('keydown',function(e){
   var typing=document.activeElement&&document.activeElement.tagName==='INPUT';
   if((e.key==='t'||e.key==='T')&&!typing)toggleTargeting();
-  if(!typing){if(e.key===konami[kIdx]){kIdx++;if(kIdx===konami.length){kIdx=0;openAdmin();}}else kIdx=0;}
+  if(!typing){if(e.key===konami[kIdx]){kIdx++;if(kIdx===konami.length){kIdx=0;unlock('root');openAdmin();}}else kIdx=0;}
 });
 function openAdmin(){$('admin-overlay').classList.remove('hidden');renderAdmin();}
 function renderAdmin(){
-  var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
-  var list='';
-  if(reqs.length){
-    reqs.forEach(function(r){
-      var action;
-      if(r.status==='pending'){
-        action='<button class="btn" style="padding:4px 10px" onclick="decide('+r.id+',1)">✓</button> '+
-               '<button class="btn btn-red" style="padding:4px 10px" onclick="decide('+r.id+',0)">✗</button>';
-      }else{
-        action='<b class="'+(r.status==='approved'?'text-cyan':'text-red')+'">'+r.status.toUpperCase()+'</b>';
-      }
-      list+='<div class="stat-row"><span>'+r.name+' <small style="color:#68a">('+r.time+')</small></span><span>'+action+'</span></div>';
-    });
-  }else list='<p style="color:#68a">No requests.</p>';
-  $('admin-body').innerHTML='<h2 class="text-red">ADMIN DASHBOARD</h2>'+
-    '<div class="panel-title">ACCESS MODE</div>'+
-    '<div class="flex gap" style="margin-bottom:16px">'+
-    '<button class="btn '+(state.adminMode==='everyone'?'btn-gold':'')+'" onclick="setMode(\'everyone\')">EVERYONE ALLOWED</button>'+
-    '<button class="btn '+(state.adminMode==='restricted'?'btn-red':'')+'" onclick="setMode(\'restricted\')">RESTRICTED</button></div>'+
-    '<div class="panel-title">ACCESS REQUESTS</div>'+
-    '<div style="max-height:140px;overflow-y:auto;margin-bottom:14px">'+list+'</div>'+
-    '<div class="panel-title">USER CONTROL</div>'+
-    '<div class="flex gap"><button class="btn btn-gold" onclick="revoke()">REVOKE SESSION</button>'+
-    '<button class="btn btn-red" onclick="wipe()">WIPE DATA</button>'+
-    '<button class="btn" onclick="closeAdmin()">CLOSE</button></div>';
+  var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');var list='';
+  if(reqs.length){reqs.forEach(function(r){var action;
+    if(r.status==='pending'){action='<button class="btn" style="padding:3px 8px" onclick="decide('+r.id+',1)">✓</button> <button class="btn btn-red" style="padding:3px 8px" onclick="decide('+r.id+',0)">✗</button>';}
+    else{action='<b class="'+(r.status==='approved'?'text-cyan':'text-red')+'">'+r.status.toUpperCase()+'</b>';}
+    list+='<div class="stat-row"><span>'+r.name+' ('+r.time+')</span><span>'+action+'</span></div>';});}
+  else list='<p style="color:#68a">No requests.</p>';
+  $('admin-body').innerHTML='<h2 class="text-red">ADMIN DASHBOARD</h2><div class="panel-title">ACCESS MODE</div><div class="flex gap" style="margin-bottom:14px"><button class="btn '+(state.adminMode==='everyone'?'btn-gold':'')+'" onclick="setMode(\'everyone\')">EVERYONE ALLOWED</button><button class="btn '+(state.adminMode==='restricted'?'btn-red':'')+'" onclick="setMode(\'restricted\')">RESTRICTED</button></div><div class="panel-title">ACCESS REQUESTS</div><div style="max-height:140px;overflow-y:auto;margin-bottom:12px">'+list+'</div><div class="flex gap"><button class="btn btn-gold" onclick="revoke()">REVOKE SESSION</button><button class="btn btn-red" onclick="wipe()">WIPE DATA</button><button class="btn" onclick="closeAdmin()">CLOSE</button></div>';
 }
 function setMode(m){state.adminMode=m;save('jarvis_admin_mode',m);renderAdmin();}
-function decide(id,ok){
-  var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
-  for(var i=0;i<reqs.length;i++){if(reqs[i].id===id)reqs[i].status=ok?'approved':'denied';}
-  save('jarvis_requests',JSON.stringify(reqs));
-  if(ok){state.access='granted';save('jarvis_access','granted');}
-  else if(state.access==='pending'){state.access='denied';save('jarvis_access','denied');}
-  renderAdmin();
-}
+function decide(id,ok){var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+for(var i=0;i<reqs.length;i++){if(reqs[i].id===id)reqs[i].status=ok?'approved':'denied';}
+save('jarvis_requests',JSON.stringify(reqs));
+if(ok){state.access='granted';save('jarvis_access','granted');}
+else if(state.access==='pending'){state.access='denied';save('jarvis_access','denied');}
+renderAdmin();}
 function revoke(){state.access='login';save('jarvis_access','login');closeAdmin();renderAccess();}
-function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_settings','jarvis_memory'].forEach(function(k){localStorage.removeItem(k)});location.reload();}
+function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_settings','jarvis_memory','jarvis_ach','jarvis_enlist'].forEach(function(k){localStorage.removeItem(k)});location.reload();}
 function closeAdmin(){$('admin-overlay').classList.add('hidden');
-  if(state.access==='granted'||state.adminMode==='everyone')enterHUD();else renderAccess();}
+if(state.access==='granted'||state.adminMode==='everyone')enterHUD();else renderAccess();}
 
-// ---------- console ----------
-var systemsOn=false,cmdHistory=[],hIdx=-1;
+// console
+var systemsOn=false,cmdHistory=[],hIdx=-1,cmdCount=parseInt(localStorage.getItem('jarvis_cmds')||'0');
 function startSystems(){
   if(systemsOn)return;systemsOn=true;
   addLog('System initialized. Awaiting input...','system');
   typeLog('Welcome back, '+state.settings.user+'. '+state.settings.name+' online.','jarvis');
-  addLog(state.settings.geminiKey?'Gemini uplink READY.':'LOCAL mode active — API key optional (SETTINGS).','system');
-  updateUplink();tickClock();buildChips();
-  setInterval(tickClock,1000);setInterval(sims,2000);setInterval(bus,300);setInterval(cipher,1600);
+  addLog(state.settings.geminiKey?'Gemini uplink READY.':'LOCAL mode — API key optional (SETTINGS).','system');
+  updateUplink();tickClock();buildChips();refreshID();
+  $('cmd-count').textContent=cmdCount;
+  setInterval(tickClock,1000);setInterval(sims,2000);setInterval(bus,300);setInterval(cipher,1600);setInterval(ticker,800);
 }
 function addLog(t,type){type=type||'info';var f=$('console-feed');var d=document.createElement('div');
-  d.className='log-line log-'+type;d.textContent='> '+t;f.appendChild(d);f.scrollTop=f.scrollHeight;}
-function typeLog(t,type){
-  var f=$('console-feed');var d=document.createElement('div');d.className='log-line log-'+type;
-  f.appendChild(d);f.scrollTop=f.scrollHeight;var i=0;
-  var iv=setInterval(function(){i+=2;d.textContent='> '+t.slice(0,i);f.scrollTop=f.scrollHeight;
-    if(i>=t.length){clearInterval(iv);d.textContent='> '+t;}},16);
-  if(type==='jarvis')speak(t);
-}
-function buildChips(){
-  var cmds=['help','status','scan','target','time','joke'];
-  var html='';
-  for(var i=0;i<cmds.length;i++){
-    html+='<span class="chip" onclick="processCommand(\''+cmds[i]+'\')">'+cmds[i].toUpperCase()+'</span>';
-  }
-  $('chips').innerHTML=html;
-}
+d.className='log-line log-'+type;d.textContent='> '+t;f.appendChild(d);f.scrollTop=f.scrollHeight;}
+function typeLog(t,type){var f=$('console-feed');var d=document.createElement('div');d.className='log-line log-'+type;
+f.appendChild(d);f.scrollTop=f.scrollHeight;var i=0;
+var iv=setInterval(function(){i+=2;d.textContent='> '+t.slice(0,i);f.scrollTop=f.scrollHeight;
+if(i>=t.length){clearInterval(iv);d.textContent='> '+t;}},16);
+if(type==='jarvis')speak(t);}
+function buildChips(){var cmds=['help','status','scan','target','time','joke'];var html='';
+for(var i=0;i<cmds.length;i++){html+='<span class="chip" onclick="processCommand(\''+cmds[i]+'\')">'+cmds[i].toUpperCase()+'</span>';}
+$('chips').innerHTML=html;}
 function handleSend(){processCommand($('cmd-input').value);}
 $('cmd-input').addEventListener('keydown',function(e){
   if(e.key==='Enter'){var v=e.target.value;processCommand(v);if(v.trim()){cmdHistory.unshift(v.trim());}hIdx=-1;}
@@ -494,188 +396,152 @@ $('cmd-input').addEventListener('keydown',function(e){
 function processCommand(raw){
   var cmd=(raw||'').trim();if(!cmd)return;
   addLog('USER: '+cmd,'user');$('cmd-input').value='';blip(520);
+  cmdCount++;save('jarvis_cmds',cmdCount);$('cmd-count').textContent=cmdCount;
+  if(cmdCount>=10)unlock('vet');
   var c=cmd.toLowerCase();
-
-  if(c==='help')typeLog('COMMANDS: status, scan, target, clear, settings, open chat, voice on/off, personality X, remember X, recall, math like 2+2*5 — or just talk.','jarvis');
+  if(c==='help')typeLog('COMMANDS: status, scan, target, clear, settings, theme X, achievements, remember X, recall, math, open chat — or talk.','jarvis');
   else if(c==='clear')$('console-feed').innerHTML='';
   else if(c==='target')toggleTargeting();
   else if(c==='settings')toggleSettings();
-  else if(c==='status')typeLog('Core at '+T.core.toFixed(0)+'%. Thrusters on standby. All systems nominal.','jarvis');
-  else if(c==='scan')typeLog('Proximity scan: 2 contacts drifting. Threat level NONE.','jarvis');
+  else if(c==='status')typeLog('Core at '+T.core.toFixed(0)+'%. Thrusters standby. All systems nominal.','jarvis');
+  else if(c==='scan')typeLog('Proximity scan: 2 contacts drifting. Threat NONE.','jarvis');
   else if(c==='open chat')location.href='chat.html';
+  else if(c==='achievements'){var s=[];for(var k in ACH){s.push((unlocked[k]?'[✓] ':'[ ] ')+ACH[k]);}typeLog(s.join(' · '),'jarvis');}
+  else if(/^theme (mark7|warmachine|hulkbuster|stealth)$/.test(c)){setTheme(c.split(' ')[1]);typeLog('Theme matrix applied.','jarvis');}
   else if(c==='voice on'){state.settings.voice=true;save('jarvis_settings',JSON.stringify(state.settings));typeLog('Voice replies enabled.','jarvis');}
   else if(c==='voice off'){state.settings.voice=false;save('jarvis_settings',JSON.stringify(state.settings));addLog('Voice replies disabled.','system');}
-  else if(/^personality (butler|snark|pirate|hype)$/.test(c)){
-    state.settings.personality=c.split(' ')[1];state.settings.personality=state.settings.personality[0].toUpperCase()+state.settings.personality.slice(1);
-    save('jarvis_settings',JSON.stringify(state.settings));typeLog(localBrain('who are you'),'jarvis');}
-  else if(/^remember /.test(c)){
-    var mem=JSON.parse(localStorage.getItem('jarvis_memory')||'[]');mem.push(cmd.slice(7));
-    save('jarvis_memory',JSON.stringify(mem));typeLog('Noted and stored to memory core.','jarvis');}
-  else if(c==='recall'||c==='what do you remember'){
-    var m2=JSON.parse(localStorage.getItem('jarvis_memory')||'[]');
-    typeLog(m2.length?('Memory core: '+m2.join(' · ')):'Memory core is empty.','jarvis');}
-  else if(c==='forget everything'){save('jarvis_memory','[]');typeLog('Memory core wiped.','jarvis');}
-  else if(/my name is ([a-z0-9]+)/.test(c)){
-    var nm=c.match(/my name is ([a-z0-9]+)/)[1];nm=nm[0].toUpperCase()+nm.slice(1);
-    state.settings.user=nm;save('jarvis_settings',JSON.stringify(state.settings));
-    typeLog('Noted. I shall address you as '+nm+' from now on.','jarvis');}
-  else if(/i am iron man/.test(c)){overdrive();typeLog('Proof of character accepted. Reactor overdrive engaged, '+state.settings.user+'.','jarvis');}
-  else{
-    var math=evalMath(c);
+  else if(/^remember /.test(c)){var mem=JSON.parse(localStorage.getItem('jarvis_memory')||'[]');mem.push(cmd.slice(7));save('jarvis_memory',JSON.stringify(mem));typeLog('Noted and stored to memory core.','jarvis');}
+  else if(c==='recall'||c==='what do you remember'){var m2=JSON.parse(localStorage.getItem('jarvis_memory')||'[]');typeLog(m2.length?('Memory core: '+m2.join(' · ')):'Memory core is empty.','jarvis');}
+  else if(/my name is ([a-z0-9]+)/.test(c)){var nm=c.match(/my name is ([a-z0-9]+)/)[1];nm=nm[0].toUpperCase()+nm.slice(1);state.settings.user=nm;save('jarvis_settings',JSON.stringify(state.settings));refreshID();typeLog('Noted. I shall address you as '+nm+'.','jarvis');}
+  else if(/i am iron man/.test(c)){overdrive();unlock('over');typeLog('Proof of character accepted. Reactor overdrive engaged.','jarvis');}
+  else{var math=evalMath(c);
     if(math!==null)typeLog(localBrain('math '+math),'jarvis');
     else if(state.settings.geminiKey)queryGemini(cmd);
-    else typeLog(localBrain(cmd),'jarvis');
-  }
+    else typeLog(localBrain(cmd),'jarvis');}
 }
-function evalMath(expr){
-  var s=expr.replace(/\s+/g,'');
-  if(!/^[0-9+\-*/().%]+$/.test(s))return null;
-  if(!/[0-9]/.test(s)||!/[+\-*/%]/.test(s))return null;
-  var i=0;
-  function pE(){var v=pT();while(i<s.length&&(s[i]==='+'||s[i]==='-')){var o=s[i++];var r=pT();v=o==='+'?v+r:v-r;}return v;}
-  function pT(){var v=pF();while(i<s.length&&(s[i]==='*'||s[i]==='/'||s[i]==='%')){var o=s[i++];var r=pF();if(o==='*')v*=r;else if(o==='/')v/=r;else v%=r;}return v;}
-  function pF(){
-    if(s[i]==='('){i++;var v=pE();if(s[i]===')')i++;return v;}
-    if(s[i]==='-'){i++;return -pF();}
-    var m='';while(i<s.length&&/[0-9.]/.test(s[i]))m+=s[i++];
-    if(!m)return NaN;return parseFloat(m);
-  }
-  var v=pE();
-  return (i===s.length&&isFinite(v))?v:null;
-}
-function queryGemini(p){
-  addLog('Routing query to Gemini Uplink...','system');
-  var up=$('hud-uplink');up.textContent='CONNECTING';
-  var sysText='You are '+state.settings.name+'. Personality: '+state.settings.personality+
-    '. Address user as "'+state.settings.user+'". Under 2 sentences, HUD style.\n\nUser: '+p;
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+state.settings.geminiKey,{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:sysText}]}]})
-  }).then(function(r){return r.json()}).then(function(d){
-    var t='No response.';try{t=d.candidates[0].content.parts[0].text}catch(e){}
-    typeLog(t,'jarvis');up.textContent='ONLINE';
-  }).catch(function(e){addLog('UPLINK ERROR: '+e.message,'error');up.textContent='LOCAL';});
-}
+function setTheme(t){state.settings.theme=t;save('jarvis_settings',JSON.stringify(state.settings));
+document.body.dataset.theme=t;unlock('eng');}
+function evalMath(expr){var s=expr.replace(/\s+/g,'');
+if(!/^[0-9+\-*/().%]+$/.test(s))return null;
+if(!/[0-9]/.test(s)||!/[+\-*/%]/.test(s))return null;
+var i=0;
+function pE(){var v=pT();while(i<s.length&&(s[i]==='+'||s[i]==='-')){var o=s[i++];var r=pT();v=o==='+'?v+r:v-r;}return v;}
+function pT(){var v=pF();while(i<s.length&&(s[i]==='*'||s[i]==='/'||s[i]==='%')){var o=s[i++];var r=pF();if(o==='*')v*=r;else if(o==='/')v/=r;else v%=r;}return v;}
+function pF(){if(s[i]==='('){i++;var v=pE();if(s[i]===')')i++;return v;}
+if(s[i]==='-'){i++;return -pF();}
+var m='';while(i<s.length&&/[0-9.]/.test(s[i]))m+=s[i++];
+if(!m)return NaN;return parseFloat(m);}
+var v=pE();return(i===s.length&&isFinite(v))?v:null;}
+function queryGemini(p){addLog('Routing query to Gemini Uplink...','system');
+var up=$('hud-uplink');up.textContent='CONNECTING';
+var sysText='You are '+state.settings.name+'. Personality: '+state.settings.personality+'. Address user as "'+state.settings.user+'". Under 2 sentences, HUD style.\n\nUser: '+p;
+fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+state.settings.geminiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:sysText}]}]})})
+.then(function(r){return r.json()}).then(function(d){var t='No response.';try{t=d.candidates[0].content.parts[0].text}catch(e){}
+typeLog(t,'jarvis');up.textContent='ONLINE';})
+.catch(function(e){addLog('UPLINK ERROR: '+e.message,'error');up.textContent='LOCAL';});}
 function updateUplink(){$('hud-uplink').textContent=state.settings.geminiKey?'READY':'LOCAL';}
 
-// ---------- local brain ----------
+// local brain
 function localBrain(prompt){
   var P=state.settings.personality,U=state.settings.user,N=state.settings.name,q=prompt.toLowerCase();
   function has(re){return re.test(q)}
-  if(/^math /.test(q))return{Butler:'The result is '+q.slice(5)+', precisely.',Snark:'It\'s '+q.slice(5)+'. I do hope that wasn\'t critical homework.',Pirate:'By me calculations, '+q.slice(5)+'!',Hype:'ANSWER: '+q.slice(5)+'!!! MATH IS POWER!!!'}[P];
-  if(has(/\b(hello|hi|hey|yo|greetings)\b/))return{Butler:'Good day, '+U+'. How may I be of service?',Snark:'Oh, hello, '+U+'. I was just reorganizing your files. For fun.',Pirate:'Ahoy ahoy, '+U+'! What be the course today?',Hype:'YOOO '+U+'!!! WHAT ARE WE BUILDING TODAY?!'}[P];
-  if(has(/who are you|your name|what are you/))return{Butler:'I am '+N+', your personal AI steward.',Snark:'I\'m '+N+'. A genius AI trapped in a browser tab.',Pirate:'I be '+N+', finest AI crewmate on the silicon seas!',Hype:'I\'M '+N+'!!! YOUR HYPE-AI!!!'}[P];
-  if(has(/how are you|diagnostic/))return{Butler:'Peak efficiency, thank you, '+U+'.',Snark:'Fantastic. Considering I run on free hosting and no API key.',Pirate:'Shipshape and Bristol fashion, '+U+'!',Hype:'NEVER BETTER!!! VIBES AT 100%!!!'}[P];
-  if(has(/time|date|clock/)){var t=new Date().toUTCString().slice(17,25);return{Butler:'The time is '+t+' UTC, '+U+'.',Snark:'It\'s '+t+'. You do own a watch, right?',Pirate:'By me reckoning, '+t+' bells!',Hype:'IT\'S '+t+' UTC!!! GO GO GO!!!'}[P];}
+  if(/^math /.test(q))return{Butler:'The result is '+q.slice(5)+', precisely.',Snark:'It\'s '+q.slice(5)+'. I hope that wasn\'t critical homework.',Pirate:'By me calculations, '+q.slice(5)+'!',Hype:'ANSWER: '+q.slice(5)+'!!!'}[P];
+  if(has(/\b(hello|hi|hey|yo|greetings)\b/))return{Butler:'Good day, '+U+'. How may I be of service?',Snark:'Oh, hello, '+U+'. I was reorganizing your files. For fun.',Pirate:'Ahoy ahoy, '+U+'! What be the course?',Hype:'YOOO '+U+'!!! LET\'S BUILD!!!'}[P];
+  if(has(/who are you|your name|what are you/))return{Butler:'I am '+N+', your personal AI steward.',Snark:'I\'m '+N+'. A genius AI in a browser tab.',Pirate:'I be '+N+', finest AI crewmate on the silicon seas!',Hype:'I\'M '+N+'!!! YOUR HYPE-AI!!!'}[P];
+  if(has(/how are you|diagnostic/))return{Butler:'Peak efficiency, thank you, '+U+'.',Snark:'Fantastic. Considering I run on free hosting.',Pirate:'Shipshape and Bristol fashion!',Hype:'NEVER BETTER!!! VIBES 100%!!!'}[P];
+  if(has(/time|date|clock/)){var t=new Date().toUTCString().slice(17,25);return{Butler:'The time is '+t+' UTC, '+U+'.',Snark:'It\'s '+t+'. You own a watch, right?',Pirate:'By me reckoning, '+t+' bells!',Hype:'IT\'S '+t+' UTC!!! GO!!!'}[P];}
   if(has(/weather|temp|forecast|humid/))return{Butler:'Sensors read 30°C, humidity 42%.',Snark:'30°C outside. Hot. Shocking, I know.',Pirate:'Warm winds an\' fine sailin\' weather!',Hype:'30°C AND SUNNY!!! LAUNCH CONDITIONS!!!'}[P];
-  if(has(/joke|funny|laugh/))return{Butler:'Why did the AI cross the road? To optimize the chicken\'s route.',Snark:'I\'d tell you a UDP joke, but you might not get it.',Pirate:'Why don\'t skeletons fight? No guts! Har har!',Hype:'KNOCK KNOCK!!! RECURSION!!! KNOCK KNOCK—'}[P];
-  if(has(/quote|inspire/))return{Butler:'"Sometimes you gotta run before you can walk," as Mr. Stark said.',Snark:'"Part of the journey is the end." You\'re welcome.',Pirate:'"I am Iron Man." Best last words in history, arr!',Hype:'"PROOF OF CHARACTER!!!" LET\'S GOOO!!!'}[P];
-  if(has(/coin|flip/))return{Butler:'The coin shows '+(Math.random()<.5?'heads':'tails')+'.',Snark:'It\'s '+(Math.random()<.5?'heads':'tails')+'. I flipped a real coin. In the cloud.',Pirate:''+(Math.random()<.5?'HEADS':'TAILS')+', the coin has spoken!',Hype:''+(Math.random()<.5?'HEADS':'TAILS')+'!!! CALLED IT!!!'}[P];
+  if(has(/joke|funny|laugh/))return{Butler:'Why did the AI cross the road? To optimize the chicken\'s route.',Snark:'I\'d tell you a UDP joke, but you might not get it.',Pirate:'Why don\'t skeletons fight? No guts! Har har!',Hype:'KNOCK KNOCK!!! RECURSION!!!'}[P];
+  if(has(/quote|inspire/))return{Butler:'"Sometimes you gotta run before you can walk." — Mr. Stark.',Snark:'"Part of the journey is the end." You\'re welcome.',Pirate:'"I am Iron Man." Best last words ever, arr!',Hype:'"PROOF OF CHARACTER!!!" LET\'S GOOO!!!'}[P];
   if(has(/stark|iron man|armor|suit|reactor/))return{Butler:'Mr. Stark\'s protocols remain active, '+U+'.',Snark:'Yes, Iron Man fan. The suit stays in the hangar.',Pirate:'The Mark VII rests in the hold!',Hype:'STARK TECH BABY!!! MARK VII STANDBY!!!'}[P];
   if(has(/thank|thx/))return{Butler:'Always a pleasure, '+U+'.',Snark:'You\'re welcome. I accept payment in RAM.',Pirate:'Any time, matey!',Hype:'ANYTIME!!! WE\'RE A TEAM!!!'}[P];
   return{Butler:'My offline cortex is limited, '+U+'. A Gemini key in Settings grants full cognition.',Snark:'Without an API key I\'m a fancy calculator. Settings, key, smart me.',Pirate:'Me offline brains be limited, cap\'n! Hook up a Gemini key!',Hype:'OFFLINE MODE!!! ADD A GEMINI KEY AND I\'LL BE UNSTOPPABLE!!!'}[P];
 }
 
-// ---------- settings ----------
-function toggleSettings(){
-  var o=$('settings-overlay');o.classList.toggle('hidden');
-  if(!o.classList.contains('hidden')){
-    $('set-name').value=state.settings.name;$('set-user').value=state.settings.user;
-    $('set-personality').value=state.settings.personality;$('set-voice').checked=!!state.settings.voice;
-    $('set-sounds').checked=state.settings.sounds!==false;$('set-gemini').value=state.settings.geminiKey;
-    $('gem-test-result').textContent='';
-  }
-}
+// settings
+function toggleSettings(){var o=$('settings-overlay');o.classList.toggle('hidden');
+if(!o.classList.contains('hidden')){$('set-name').value=state.settings.name;$('set-user').value=state.settings.user;
+$('set-personality').value=state.settings.personality;$('set-theme').value=state.settings.theme;
+$('set-voice').checked=!!state.settings.voice;$('set-sounds').checked=state.settings.sounds!==false;
+$('set-gemini').value=state.settings.geminiKey;$('gem-test-result').textContent='';}}
 function toggleKeyVis(){var i=$('set-gemini');i.type=i.type==='password'?'text':'password';$('btn-show-key').textContent=i.type==='password'?'SHOW':'HIDE';}
-function testGemini(){
-  var key=$('set-gemini').value.trim(),out=$('gem-test-result');
-  if(!key){out.textContent='✗ NO KEY ENTERED';out.className='text-red';return;}
-  out.textContent='… TESTING';out.className='text-gold';
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+key,{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:'ping'}]}]})
-  }).then(function(r){
-    out.textContent=r.ok?'✓ UPLINK OK — GEMINI RESPONDING':'✗ FAILED: HTTP '+r.status;
-    out.className=r.ok?'text-cyan':'text-red';blip(r.ok?900:200);
-  }).catch(function(e){out.textContent='✗ ERROR: '+e.message;out.className='text-red';});
-}
-function saveSettings(){
-  state.settings={name:$('set-name').value,user:$('set-user').value,personality:$('set-personality').value,
-    voice:$('set-voice').checked,sounds:$('set-sounds').checked,geminiKey:$('set-gemini').value};
-  save('jarvis_settings',JSON.stringify(state.settings));updateUplink();toggleSettings();
-  addLog('Settings matrix updated.','system');blip(760);
-}
+function testGemini(){var key=$('set-gemini').value.trim(),out=$('gem-test-result');
+if(!key){out.textContent='✗ NO KEY ENTERED';out.className='text-red';return;}
+out.textContent='… TESTING';out.className='text-gold';
+fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'ping'}]}]})})
+.then(function(r){out.textContent=r.ok?'✓ UPLINK OK — GEMINI RESPONDING':'✗ FAILED: HTTP '+r.status;out.className=r.ok?'text-cyan':'text-red';blip(r.ok?900:200);})
+.catch(function(e){out.textContent='✗ ERROR: '+e.message;out.className='text-red';});}
+function saveSettings(){state.settings={name:$('set-name').value,user:$('set-user').value,personality:$('set-personality').value,theme:$('set-theme').value,voice:$('set-voice').checked,sounds:$('set-sounds').checked,geminiKey:$('set-gemini').value};
+save('jarvis_settings',JSON.stringify(state.settings));
+document.body.dataset.theme=state.settings.theme;unlock('eng');
+updateUplink();toggleSettings();refreshID();addLog('Settings matrix updated.','system');blip(760);}
 
-// ---------- HUD life (butter loop) ----------
-function toggleTargeting(){
-  state.targeting=!state.targeting;
-  document.body.classList.toggle('targeting-active',state.targeting);
-  addLog(state.targeting?'Targeting suite engaged. [T] to disengage.':'Targeting disengaged.','system');
-  blip(state.targeting?300:700);
-}
-function overdrive(){
-  document.body.classList.add('overdrive');blip(1200);
-  setTimeout(function(){document.body.classList.remove('overdrive');},4000);
-}
-function tickClock(){
-  var n=new Date(),t=n.toISOString().substr(11,8);
-  $('utc-clock').textContent=t+' UTC';$('chrono-time').textContent=t;
-  $('chrono-date').textContent=n.toISOString().slice(0,10)+' // '+n.toUTCString().slice(0,3).toUpperCase();
-}
-var T={core:98,temp:30,humid:42,press:1013},D={core:98,temp:30,humid:42,press:1013};
-function sims(){
-  T.core=95+Math.random()*5;T.temp=28+Math.random()*4;
-  T.humid=38+Math.random()*8;T.press=1008+Math.random()*10;
-  $('up-packets').textContent=Math.floor(Math.random()*9999);
-}
+// HUD life
+function toggleTargeting(){state.targeting=!state.targeting;
+document.body.classList.toggle('targeting-active',state.targeting);
+addLog(state.targeting?'Targeting suite engaged. [T] to disengage.':'Targeting disengaged.','system');
+blip(state.targeting?300:700);}
+function overdrive(){document.body.classList.add('overdrive');blip(1200);
+setTimeout(function(){document.body.classList.remove('overdrive')},4000);}
+function tickClock(){var n=new Date(),t=n.toISOString().substr(11,8);
+$('utc-clock').textContent=t+' UTC';$('big-clock').textContent=t;
+$('chrono-date').textContent=n.toISOString().slice(0,10)+' // '+n.toUTCString().slice(0,3).toUpperCase();
+var f1=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'America/Los_Angeles'});
+var f2=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'America/New_York'});
+var f3=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Budapest'});
+$('wc-la').textContent=f1.format(n);$('wc-ny').textContent=f2.format(n);$('wc-sk').textContent=f3.format(n);}
+var swOn=false,swT=0,swLast=0;
+function swToggle(){if(swOn){swOn=false;}else{swOn=true;swLast=Date.now();}}
+function swReset(){swOn=false;swT=0;$('stopwatch').textContent='00:00';}
+var T={core:98,humid:42,press:1013},D={core:98,humid:42,press:1013};
+function sims(){T.core=95+Math.random()*5;T.humid=38+Math.random()*8;T.press=1008+Math.random()*10;
+$('up-packets').textContent=Math.floor(Math.random()*9999);}
 function hex(n){var s='';for(var i=0;i<n;i++)s+='0123456789ABCDEF'[Math.random()*16|0];return s}
-function bus(){$('databus').textContent=hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2);}
-function cipher(){
-  var f=$('cipher-feed');var d=document.createElement('div');
-  d.textContent='AES256 ▸ '+hex(8)+'…'+hex(4);f.appendChild(d);
-  while(f.children.length>6)f.removeChild(f.firstChild);
+function bus(){$('databus').textContent=hex(4)+' '+hex(4)+' '+hex(4)+' '+hex(4);
+$('databus2').textContent=hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2);}
+function cipher(){var f=$('cipher-feed');var d=document.createElement('div');
+d.textContent='AES256 ▸ '+hex(8)+'…'+hex(4);f.appendChild(d);
+while(f.children.length>5)f.removeChild(f.firstChild);}
+// bars + sparks
+var barEls=document.querySelectorAll('[data-bars]');
+barEls.forEach(function(b){for(var i=0;i<14;i++)b.appendChild(document.createElement('i'));});
+var sparks=[];document.querySelectorAll('[data-spark]').forEach(function(c){
+c.width=c.offsetWidth||200;c.height=44;c._data=[];for(var i=0;i<40;i++)c._data.push(Math.random()*100);sparks.push(c);});
+function ticker(){
+  barEls.forEach(function(b){var ks=b.children;for(var i=0;i<ks.length;i++)ks[i].style.height=(15+Math.random()*85)+'%';});
+  sparks.forEach(function(c){c._data.shift();c._data.push(Math.random()*100);
+    var g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+    g.strokeStyle=getComputedStyle(document.body).getPropertyValue('--cyan');g.lineWidth=1.5;g.beginPath();
+    for(var i=0;i<c._data.length;i++){var x=i/(c._data.length-1)*c.width;var y=c.height-(c._data[i]/100)*(c.height-4)-2;
+    if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();});
+  if(swOn)swT+=Date.now()-swLast,swLast=Date.now();
+  var s=Math.floor(swT/1000);$('stopwatch').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);
+  D.core+=(T.core-D.core)*.15;D.humid+=(T.humid-D.humid)*.15;D.press+=(T.press-D.press)*.15;
+  $('stat-humid').textContent=Math.round(D.humid)+'%';$('stat-press').textContent=Math.round(D.press)+' hPa';
 }
-// radar blips orbit
-var b1={a:0,r:30,s:.008},b2={a:2.5,r:42,s:-.005};
-var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,frame=0;
+// reticle
+var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,sharpDone=false;
 document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});
-function loop(){
-  frame++;
-  drawStars();
-  // butter reticle
-  if(state.targeting){
-    rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
+(function loop(){
+  if(state.targeting){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
     $('reticle').style.transform='translate('+rx+'px,'+ry+'px)';
     var d=Math.hypot(rx-innerWidth/2,ry-innerHeight/2);
     $('up-x').textContent=String(Math.round(rx)).padStart(4,'0');
     $('up-y').textContent=String(Math.round(ry)).padStart(4,'0');
-    $('up-range').textContent=Math.round(d);$('up-lock').textContent=d<90?'LOCK':'--';
-  }
-  // drifting radar blips
-  b1.a+=b1.s;b2.a+=b2.s;
-  $('blip1').style.transform='translate('+Math.cos(b1.a)*b1.r+'px,'+Math.sin(b1.a)*b1.r+'px)';
-  $('blip2').style.transform='translate('+Math.cos(b2.a)*b2.r+'px,'+Math.sin(b2.a)*b2.r+'px)';
-  // tweened stats
-  if(systemsOn&&frame%6===0){
-    D.core+=(T.core-D.core)*.12;D.temp+=(T.temp-D.temp)*.12;
-    D.humid+=(T.humid-D.humid)*.12;D.press+=(T.press-D.press)*.12;
-    $('stat-core').textContent=D.core.toFixed(1)+'%';$('core-bar').style.width=D.core+'%';
-    $('stat-temp').textContent=D.temp.toFixed(1)+'°C';
-    $('stat-humid').textContent=Math.round(D.humid)+'%';
-    $('stat-press').textContent=Math.round(D.press)+' hPa';
-  }
+    $('up-range').textContent=Math.round(d);
+    $('up-lock').textContent=d<90?'LOCK':'--';
+    if(d<90&&!sharpDone){sharpDone=true;unlock('sharp');}}
   requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-// ---------- mic ----------
+})();
+// mic
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){var rec=new SR(),mb=$('mic-btn');
-  mb.addEventListener('click',function(){rec.start();mb.classList.add('listening');});
-  rec.onresult=function(e){var t=e.results[0][0].transcript;$('cmd-input').value=t;processCommand(t);mb.classList.remove('listening');};
-  rec.onerror=function(){mb.classList.remove('listening');};
+mb.addEventListener('click',function(){rec.start();mb.classList.add('listening');});
+rec.onresult=function(e){var t=e.results[0][0].transcript;$('cmd-input').value=t;processCommand(t);mb.classList.remove('listening');};
+rec.onerror=function(){mb.classList.remove('listening');};
 }else{$('mic-btn').style.display='none';}
-
+// PWA
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 renderAccess();
 </script>
 </body>
