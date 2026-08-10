@@ -8,21 +8,6 @@ that is **optional** — the terminal works 100% with no API key.
 
 ---
 
-## 📸 Screenshots
-
-| Main HUD | Access Terminal |
-|:---:|:---:|
-| ![HUD](screenshots/hud.png) | ![Access](screenshots/access.png) |
-
-| Comms Channel | Targeting Mode |
-|:---:|:---:|
-| ![Chat](screenshots/chat.png) | ![Targeting](screenshots/targeting.png) |
-
-> *Upload the four preview images into a `screenshots/` folder in this repo
-> (Add file → Upload files). If you skip this, just delete the tables above.*
-
----
-
 ## ⚡ Features
 
 - **Access Terminal** — sign-in gate with request / pending / denied flow
