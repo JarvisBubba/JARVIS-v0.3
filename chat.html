@@ -3,32 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. — Comms Channel v0.4</title>
+<title>J.A.R.V.I.S. — Comms Channel v1.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050a14;--panel:rgba(10,25,45,.85);--cyan:#00f3ff;--blue:#0088ff;--gold:#f2a900;--red:#ff3366;--green:#00ffcc;--text:#e0e6ed;--font:'Share Tech Mono',monospace;--head:'Orbitron',sans-serif}
+:root{--bg:#04080f;--panel:rgba(8,20,38,.82);--cyan:#00f3ff;--blue:#0088ff;--gold:#f2a900;--red:#ff3366;--green:#00ffcc;--text:#dfe8f2;--font:'Share Tech Mono',monospace;--head:'Orbitron',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:var(--font);height:100vh;display:flex;flex-direction:column;padding:14px;gap:12px;overflow:hidden;
-background-image:radial-gradient(ellipse at center,rgba(0,136,255,.08),transparent 70%),linear-gradient(rgba(0,243,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,243,255,.03) 1px,transparent 1px);background-size:auto,22px 22px,22px 22px}
-#scanlines{position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+background-image:radial-gradient(ellipse at 50% 40%,rgba(0,136,255,.10),transparent 65%),linear-gradient(rgba(0,243,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(0,243,255,.028) 1px,transparent 1px);background-size:auto,24px 24px,24px 24px}
+#stars{position:fixed;inset:0;pointer-events:none}
+#scanlines{position:fixed;inset:0;pointer-events:none;z-index:70;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
 .flex{display:flex}.gap{gap:10px}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--cyan);padding-bottom:10px;flex-wrap:wrap;gap:10px}
-.logo{font-family:var(--head);font-size:22px;color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
+header{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--cyan);padding-bottom:10px;flex-wrap:wrap;gap:10px;animation:fadeIn .5s ease}
+.logo{font-family:var(--head);font-size:22px;color:var(--cyan);text-shadow:0 0 16px var(--cyan);animation:holo 4s infinite}
 .subtitle{font-size:10px;color:var(--gold);letter-spacing:3px}
 #uplink{border:1px solid var(--red);color:var(--red);padding:8px 16px;font-size:12px;letter-spacing:2px;transition:.3s}
 #uplink[data-state="ONLINE"]{border-color:var(--green);color:var(--green);box-shadow:0 0 14px rgba(0,255,204,.3)}
 #uplink[data-state="CONNECTING"]{border-color:var(--gold);color:var(--gold);animation:pulse 1.2s infinite}
-.btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:10px 18px;font-family:var(--head);font-size:12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;text-decoration:none;display:inline-block;transition:.2s}
-.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 16px var(--cyan)}
-.btn:active{transform:scale(.96)}
-.chat-panel{flex:1;min-height:0;background:var(--panel);border:1px solid rgba(0,243,255,.4);padding:14px;display:flex;flex-direction:column;position:relative}
-.chat-panel::before,.chat-panel::after{content:'';position:absolute;width:12px;height:12px}
+.btn{background:rgba(0,243,255,.05);border:1px solid var(--cyan);color:var(--cyan);padding:10px 18px;font-family:var(--head);font-size:12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;text-decoration:none;display:inline-block;transition:.18s;position:relative;overflow:hidden}
+.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 18px var(--cyan)}
+.btn:active{transform:scale(.94)}
+.chat-panel{position:relative;z-index:1;flex:1;min-height:0;background:var(--panel);border:1px solid rgba(0,243,255,.4);padding:14px;display:flex;flex-direction:column;animation:panelIn .6s ease backwards}
+.chat-panel::before,.chat-panel::after{content:'';position:absolute;width:12px;height:12px;transition:.4s}
 .chat-panel::before{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
 .chat-panel::after{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.chat-panel:hover::before,.chat-panel:hover::after{width:24px;height:24px}
 .panel-title{font-family:var(--head);font-size:11px;color:var(--gold);letter-spacing:2px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:7px;margin-bottom:10px;display:flex;justify-content:space-between}
 #chat{flex:1;overflow-y:auto;background:rgba(0,0,0,.5);border:1px solid rgba(0,243,255,.15);padding:14px;font-size:14px}
-.msg{margin-bottom:12px;animation:slideIn .25s ease}
+.msg{margin-bottom:12px;animation:slideIn .3s ease;padding:4px 6px;border-radius:4px;transition:background .2s}
+.msg:hover{background:rgba(0,243,255,.05)}
 .who{display:flex;gap:10px;align-items:baseline}
 .who .name{color:var(--gold);font-weight:bold}
 .who .time{color:#5a6b80;font-size:11px}
@@ -38,11 +41,11 @@ header{display:flex;justify-content:space-between;align-items:center;border-bott
 .msg.sys .name{color:var(--blue)}
 .msg.sys .body{color:var(--blue);font-style:italic;font-size:12px}
 .notice{margin-top:8px;font-size:10px;color:var(--red);letter-spacing:1px;text-align:center;opacity:.8}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.controls{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;animation:panelIn .6s .2s ease backwards}
 .cg{display:flex;flex-direction:column;gap:4px}
 .cg label{font-size:9px;color:var(--gold);letter-spacing:2px}
 .cg input{background:rgba(0,0,0,.7);border:1px solid var(--blue);color:#fff;padding:11px;font-family:var(--font);font-size:14px;transition:.2s}
-.cg input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 10px rgba(0,243,255,.35)}
+.cg input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(0,243,255,.35)}
 .cg.grow{flex:1;min-width:220px}
 .hash-wrap{display:flex}
 .hash-wrap span{background:rgba(0,136,255,.2);border:1px solid var(--blue);border-right:none;color:var(--cyan);padding:11px 9px}
@@ -51,16 +54,20 @@ header{display:flex;justify-content:space-between;align-items:center;border-bott
 .mic-btn:hover{background:var(--gold);color:var(--bg)}
 .mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes slideIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes panelIn{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes holo{0%,91%,94%,97%,100%{opacity:1}92%{opacity:.45}95%{opacity:.7}}
 @keyframes blink{50%{opacity:0}}
 .blink{animation:blink 1s step-end infinite}
 ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}::-webkit-scrollbar-thumb{background:var(--blue)}
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
 <div id="scanlines"></div>
 <header>
-  <div><div class="logo">J.A.R.V.I.S.</div><div class="subtitle">COMMS CHANNEL // v0.4</div></div>
+  <div><div class="logo">J.A.R.V.I.S.</div><div class="subtitle">COMMS CHANNEL // v1.0</div></div>
   <div id="uplink" data-state="OFFLINE">UPLINK: OFFLINE</div>
   <div class="flex gap">
     <button class="btn" id="sound-btn">🔊 SOUND</button>
@@ -84,68 +91,80 @@ header{display:flex;justify-content:space-between;align-items:center;border-bott
 </footer>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script>
-const chat=document.getElementById("chat"),uplink=document.getElementById("uplink"),
+var chat=document.getElementById("chat"),uplink=document.getElementById("uplink"),
 channelInput=document.getElementById("channel-input"),nameInput=document.getElementById("name-input"),
 textInput=document.getElementById("text-input"),sendBtn=document.getElementById("send-btn"),
 micBtn=document.getElementById("mic-btn"),soundBtn=document.getElementById("sound-btn");
 nameInput.value=localStorage.getItem("jarvis-callsign")||"";
 channelInput.value=localStorage.getItem("jarvis-channel")||"lounge";
-nameInput.addEventListener("input",()=>localStorage.setItem("jarvis-callsign",nameInput.value));
-channelInput.addEventListener("input",()=>{localStorage.setItem("jarvis-channel",channelInput.value);switchChannel();});
-let soundEnabled=localStorage.getItem("jarvis-comms-sound")!=="0";
-const renderSound=()=>soundBtn.textContent=soundEnabled?"🔊 SOUND":" MUTED";
-soundBtn.onclick=()=>{soundEnabled=!soundEnabled;localStorage.setItem("jarvis-comms-sound",soundEnabled?"1":"0");renderSound();};renderSound();
-let audioCtx=null;const ensureAudio=()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}};
+nameInput.addEventListener("input",function(){localStorage.setItem("jarvis-callsign",nameInput.value)});
+channelInput.addEventListener("input",function(){localStorage.setItem("jarvis-channel",channelInput.value);switchChannel();});
+var soundEnabled=localStorage.getItem("jarvis-comms-sound")!=="0";
+function renderSound(){soundBtn.textContent=soundEnabled?"🔊 SOUND":"🔇 MUTED";}
+soundBtn.onclick=function(){soundEnabled=!soundEnabled;localStorage.setItem("jarvis-comms-sound",soundEnabled?"1":"0");renderSound();};renderSound();
+var audioCtx=null;function ensureAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
 document.addEventListener("click",ensureAudio,{once:true});document.addEventListener("keydown",ensureAudio,{once:true});
-function ping(){if(!soundEnabled||!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+function ping(){if(!soundEnabled||!audioCtx)return;var o=audioCtx.createOscillator(),g=audioCtx.createGain();
 o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.07,audioCtx.currentTime);
 g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.18);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.2);}
-const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt"];
-let client=null,brokerIndex=0,connected=false,closing=false,topic=topicFor(channelInput.value);
-const seen=new Set(),myIds=new Set();
+// particles
+var cv=document.getElementById("stars"),cx2=cv.getContext("2d"),pts=[];
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight;}
+addEventListener("resize",sizeCv);sizeCv();
+for(var i=0;i<60;i++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,z:Math.random()*1.4+.3,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18});
+function drawStars(){cx2.clearRect(0,0,cv.width,cv.height);
+for(var i=0;i<pts.length;i++){var p=pts[i];p.x+=p.vx;p.y+=p.vy;
+if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;
+cx2.fillStyle="rgba(0,243,255,"+(0.12+p.z*0.25)+")";cx2.beginPath();cx2.arc(p.x,p.y,p.z,0,6.283);cx2.fill();}
+requestAnimationFrame(drawStars);}
+drawStars();
+// mqtt
+var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt"];
+var client=null,brokerIndex=0,connected=false,closing=false,topic=topicFor(channelInput.value);
+var seen={},myIds={};
 function topicFor(ch){ch=(ch||"lounge").trim().toLowerCase().replace(/[^a-z0-9\-_]/g,"-")||"lounge";return "jarvis-site-comms/"+ch;}
 function setStatus(s){uplink.dataset.state=s;uplink.innerHTML="UPLINK: "+s;}
-function addLine(name,text,time,extra){const row=document.createElement("div");row.className="msg"+(extra?" "+extra:"");
-const who=document.createElement("div");who.className="who";
-const n=document.createElement("span");n.className="name";n.textContent=name;
-const t=document.createElement("span");t.className="time";t.textContent=time||"";
+function addLine(name,text,time,extra){var row=document.createElement("div");row.className="msg"+(extra?" "+extra:"");
+var who=document.createElement("div");who.className="who";
+var n=document.createElement("span");n.className="name";n.textContent=name;
+var t=document.createElement("span");t.className="time";t.textContent=time||"";
 who.appendChild(n);who.appendChild(t);
-const b=document.createElement("div");b.className="body";b.textContent=text;
+var b=document.createElement("div");b.className="body";b.textContent=text;
 row.appendChild(who);row.appendChild(b);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;}
 function system(t){addLine("SYSTEM",t,"","sys");}
 function connect(){
   if(client){try{client.end(true)}catch(e){}}
   setStatus("CONNECTING");
-  const url=BROKERS[brokerIndex];
+  var url=BROKERS[brokerIndex];
   client=mqtt.connect(url,{clientId:"jarvis-"+Math.random().toString(16).slice(2,10),connectTimeout:5000,reconnectPeriod:4000});
-  client.on("connect",()=>{connected=true;setStatus("ONLINE");client.subscribe(topic);
+  client.on("connect",function(){connected=true;setStatus("ONLINE");client.subscribe(topic);
     system("Channel open: #"+channelInput.value+" via "+url.replace("wss://","").split(":")[0]);});
-  client.on("error",()=>{if(!connected){brokerIndex=(brokerIndex+1)%BROKERS.length;setTimeout(connect,1200);}});
-  client.on("close",()=>{if(!closing&&connected){connected=false;setStatus("CONNECTING");}});
-  client.on("message",(t,payload)=>{if(t!==topic)return;let m;try{m=JSON.parse(payload.toString())}catch(e){return;}
-    if(!m||!m.id||seen.has(m.id))return;seen.add(m.id);
-    const mine=myIds.has(m.id);
+  client.on("error",function(){if(!connected){brokerIndex=(brokerIndex+1)%BROKERS.length;setTimeout(connect,1200);}});
+  client.on("close",function(){if(!closing&&connected){connected=false;setStatus("CONNECTING");}});
+  client.on("message",function(t,payload){if(t!==topic)return;var m;try{m=JSON.parse(payload.toString())}catch(e){return;}
+    if(!m||!m.id||seen[m.id])return;seen[m.id]=1;
+    var mine=!!myIds[m.id];
     addLine((m.name||"Guest")+(mine?" (you)":""),m.text||"",m.time||"",mine?"mine":"");
     if(!mine)ping();});
 }
-let switchTimer=null;
-function switchChannel(){clearTimeout(switchTimer);switchTimer=setTimeout(()=>{
-  const nt=topicFor(channelInput.value);if(nt===topic)return;
+var switchTimer=null;
+function switchChannel(){clearTimeout(switchTimer);switchTimer=setTimeout(function(){
+  var nt=topicFor(channelInput.value);if(nt===topic)return;
   if(client&&connected){client.unsubscribe(topic);client.subscribe(nt);}
-  topic=nt;chat.innerHTML="";seen.clear();system("Switched to #"+channelInput.value);},400);}
-function send(){const text=textInput.value.trim();if(!text)return;
+  topic=nt;chat.innerHTML="";seen={};system("Switched to #"+channelInput.value);},400);}
+function send(){var text=textInput.value.trim();if(!text)return;
   if(!connected){alert("Uplink not ready yet — check your internet connection.");return;}
-  const message={id:Math.random().toString(36).slice(2)+Date.now().toString(36),
+  var message={id:Math.random().toString(36).slice(2)+Date.now().toString(36),
     name:nameInput.value.trim()||"Guest",text:text,time:new Date().toTimeString().slice(0,8)};
-  myIds.add(message.id);client.publish(topic,JSON.stringify(message));textInput.value="";textInput.focus();}
+  myIds[message.id]=1;client.publish(topic,JSON.stringify(message));textInput.value="";textInput.focus();}
 sendBtn.addEventListener("click",send);
-textInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send();}});
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){const rec=new SR();micBtn.addEventListener("click",()=>{rec.start();micBtn.classList.add("listening");});
-rec.onresult=e=>{textInput.value=e.results[0][0].transcript;micBtn.classList.remove("listening");textInput.focus();};
-rec.onerror=()=>micBtn.classList.remove("listening");rec.onend=()=>micBtn.classList.remove("listening");
+textInput.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();send();}});
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){var rec=new SR();micBtn.addEventListener("click",function(){rec.start();micBtn.classList.add("listening");});
+rec.onresult=function(e){textInput.value=e.results[0][0].transcript;micBtn.classList.remove("listening");textInput.focus();};
+rec.onerror=function(){micBtn.classList.remove("listening");};rec.onend=function(){micBtn.classList.remove("listening");};
 }else micBtn.style.display="none";
-window.addEventListener("beforeunload",()=>{closing=true;if(client){try{client.end(true)}catch(e){}}});
+window.addEventListener("beforeunload",function(){closing=true;if(client){try{client.end(true)}catch(e){}}});
 connect();
 </script>
 </body>
