@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. // STARK TERMINAL v0.4</title>
+<title>J.A.R.V.I.S. // STARK TERMINAL v0.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -15,46 +15,48 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  background:var(--bg); color:var(--text); font-family:var(--font);
-  height:100vh; overflow:hidden;
+  background:var(--bg);color:var(--text);font-family:var(--font);
+  height:100vh;overflow:hidden;transition:background .6s;
   background-image:
-    radial-gradient(ellipse at center, rgba(0,136,255,.08), transparent 70%),
+    radial-gradient(ellipse at center,rgba(0,136,255,.08),transparent 70%),
     linear-gradient(rgba(0,243,255,.03) 1px,transparent 1px),
     linear-gradient(90deg,rgba(0,243,255,.03) 1px,transparent 1px);
   background-size:auto,22px 22px,22px 22px;
-  transition:background .6s;
 }
 body.targeting-active{--cyan:#ff3366;--blue:#ff7799;--gold:#ff9db0;--bg:#160409;--green:#ff3366}
 .hidden{display:none!important}
 .flex{display:flex}.gap{gap:10px}
 .text-cyan{color:var(--cyan)}.text-gold{color:var(--gold)}.text-red{color:var(--red)}
 
-/* scanlines + sweep */
+/* scanlines + sweep + alert vignette */
 #scanlines{position:fixed;inset:0;pointer-events:none;z-index:60;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
 #scanlines::after{content:'';position:absolute;left:0;right:0;height:140px;top:-20%;
   background:linear-gradient(180deg,transparent,rgba(0,243,255,.05),transparent);
   animation:sweep 8s linear infinite}
+body.targeting-active #scanlines::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(255,51,102,.2));
+  animation:pulse 1.6s infinite}
 @keyframes sweep{to{top:120%}}
 
 /* boot */
 #boot-overlay{position:fixed;inset:0;background:var(--bg);z-index:2000;cursor:pointer;
   display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px}
 #boot-lines{width:min(600px,90%);font-size:14px;color:var(--cyan);line-height:2}
-#boot-lines div{animation:slideIn .2s ease}
 .skip{color:var(--gold);letter-spacing:4px;font-size:12px;animation:pulse 1.5s infinite}
 
 /* overlays / modals */
 .overlay{position:fixed;inset:0;background:rgba(5,10,20,.9);backdrop-filter:blur(6px);
   z-index:1000;display:flex;justify-content:center;align-items:center}
 .modal{background:var(--panel);border:1px solid var(--cyan);padding:38px;width:92%;max-width:540px;
-  box-shadow:0 0 40px rgba(0,243,255,.15), inset 0 0 60px rgba(0,243,255,.04);
-  position:relative;animation:modalIn .3s ease}
-@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  box-shadow:0 0 40px rgba(0,243,255,.15),inset 0 0 60px rgba(0,243,255,.04);
+  position:relative;animation:modalIn .4s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes modalIn{0%{opacity:0;transform:scale(.9) translateY(12px)}100%{opacity:1;transform:none}}
 .modal::before,.modal::after{content:'';position:absolute;width:14px;height:14px}
 .modal::before{top:-2px;left:-2px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
 .modal::after{bottom:-2px;right:-2px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
-.modal h2{font-family:var(--head);color:var(--cyan);letter-spacing:3px;margin-bottom:22px;font-size:20px}
+.modal h2{font-family:var(--head);color:var(--cyan);letter-spacing:3px;margin-bottom:22px;font-size:20px;
+  animation:holo 5s infinite}
 .input-group{margin-bottom:16px}
 .input-group label{display:block;font-size:11px;color:var(--gold);margin-bottom:5px;letter-spacing:2px}
 .input-group input,.input-group select{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--blue);
@@ -64,9 +66,12 @@ body.targeting-active{--cyan:#ff3366;--blue:#ff7799;--gold:#ff9db0;--bg:#160409;
 .check input{accent-color:var(--cyan);width:15px;height:15px}
 .btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:11px 22px;
   font-family:var(--head);font-size:13px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;
-  text-decoration:none;display:inline-block;transition:.2s}
+  text-decoration:none;display:inline-block;transition:.2s;position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .45s}
 .btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 18px var(--cyan)}
-.btn:active{transform:scale(.96)}
+.btn:hover::after{left:120%}
+.btn:active{transform:scale(.95)}
 .btn-gold{border-color:var(--gold);color:var(--gold)}
 .btn-gold:hover{background:var(--gold);color:var(--bg);box-shadow:0 0 18px var(--gold)}
 .btn-red{border-color:var(--red);color:var(--red)}
@@ -77,18 +82,31 @@ body.targeting-active{--cyan:#ff3366;--blue:#ff7799;--gold:#ff9db0;--bg:#160409;
 /* HUD */
 #hud{display:flex;flex-direction:column;height:100vh;padding:14px;gap:12px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
-  border-bottom:2px solid var(--cyan);padding-bottom:10px;transition:border-color .5s}
-.logo{font-family:var(--head);font-size:24px;color:var(--cyan);text-shadow:0 0 14px var(--cyan);transition:.5s}
+  border-bottom:2px solid var(--cyan);padding-bottom:10px;transition:border-color .5s;
+  animation:panelIn .6s ease backwards}
+.logo{font-family:var(--head);font-size:24px;color:var(--cyan);text-shadow:0 0 14px var(--cyan);
+  transition:.5s;animation:holo 4s infinite}
+@keyframes holo{0%,91%,94%,97%,100%{opacity:1}92%{opacity:.5}95%{opacity:.7}}
 .status-bar{display:flex;gap:18px;font-size:13px;color:var(--gold);flex-wrap:wrap;align-items:center}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;animation:pulse 2s infinite}
 .dot.g{background:var(--green);box-shadow:0 0 8px var(--green)}
-.dot.r{background:var(--red);box-shadow:0 0 8px var(--red)}
 .dot.y{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 
 .hud-grid{flex:1;display:grid;grid-template-columns:1fr 2.1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
 .panel{background:var(--panel);border:1px solid rgba(0,136,255,.35);padding:14px;position:relative;
-  display:flex;flex-direction:column;overflow:hidden;transition:border-color .5s,box-shadow .3s}
-.panel:hover{box-shadow:0 0 20px rgba(0,243,255,.12)}
+  display:flex;flex-direction:column;overflow:hidden;transition:border-color .5s,box-shadow .3s;
+  animation:panelIn .6s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes panelIn{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.hud-grid>.panel:nth-of-type(1){animation-delay:.08s}
+.hud-grid>.panel:nth-of-type(2){animation-delay:.16s}
+.hud-grid>.panel:nth-of-type(3){animation-delay:.24s}
+.hud-grid>.panel:nth-of-type(4){animation-delay:.32s}
+.hud-grid>.panel:nth-of-type(5){animation-delay:.4s}
+.bottom-strip>.panel:nth-of-type(1){animation-delay:.5s}
+.bottom-strip>.panel:nth-of-type(2){animation-delay:.58s}
+.bottom-strip>.panel:nth-of-type(3){animation-delay:.66s}
+.bottom-strip>.panel:nth-of-type(4){animation-delay:.74s}
+.panel:hover{box-shadow:0 0 22px rgba(0,243,255,.14)}
 .panel::before,.panel::after{content:'';position:absolute;width:10px;height:10px;transition:.5s}
 .panel::before{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
 .panel::after{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
@@ -98,26 +116,30 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 .stat-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px}
 .stat-val{color:var(--cyan);font-weight:bold}
 
-/* core bar */
 .bar{height:6px;background:rgba(255,255,255,.08);margin:2px 0 10px}
 .bar i{display:block;height:100%;width:98%;background:linear-gradient(90deg,var(--blue),var(--cyan));
   box-shadow:0 0 10px var(--cyan);transition:width .8s ease}
 
-/* reactor */
+/* reactor with expanding energy ping */
 .reactor{position:relative;width:92px;height:92px;margin:auto}
 .ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(0,243,255,.35);
   border-top-color:var(--cyan);animation:spin 3s linear infinite}
 .ring.r2{inset:12px;border-color:rgba(0,136,255,.3);border-top-color:var(--blue);animation-duration:2s;animation-direction:reverse}
 .ring.r3{inset:26px;border-color:rgba(0,243,255,.25);border-top-color:var(--cyan);animation-duration:1.2s}
+.ring-ping{position:absolute;inset:0;border-radius:50%;border:2px solid var(--cyan);
+  animation:ringPing 2.4s ease-out infinite}
+@keyframes ringPing{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.35);opacity:0}}
 .core-dot{position:absolute;inset:38px;border-radius:50%;background:radial-gradient(circle,#fff,var(--cyan));
   box-shadow:0 0 22px var(--cyan);animation:pulse 2s infinite}
 
-/* radar */
+/* radar with sweep + expanding ping */
 .radar{position:relative;width:104px;height:104px;margin:4px auto;border-radius:50%;overflow:hidden;
   border:1px solid rgba(0,243,255,.4);
   background:repeating-radial-gradient(circle,transparent 0 16px,rgba(0,243,255,.12) 16px 17px)}
 .radar::after{content:'';position:absolute;inset:0;border-radius:50%;
   background:conic-gradient(from 0deg,rgba(0,243,255,.45),transparent 70deg);animation:spin 4s linear infinite}
+.radar::before{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(0,243,255,.5);
+  animation:ringPing 3s ease-out infinite}
 .blip{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 2s infinite}
 
 /* console */
@@ -125,6 +147,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 #console-feed{flex:1;background:rgba(0,0,0,.6);padding:14px;overflow-y:auto;font-size:14px;line-height:1.7;
   margin-bottom:12px;border:1px solid rgba(0,243,255,.2)}
 .log-line{margin-bottom:5px;animation:slideIn .25s ease}
+#console-feed .log-line:last-child::after{content:' ▌';color:var(--cyan);animation:blink 1s step-end infinite}
 .log-user{color:#fff}.log-jarvis{color:var(--cyan)}.log-error{color:var(--red)}.log-system{color:var(--gold);font-style:italic}
 .console-input-area{display:flex;gap:8px}
 #cmd-input{flex:1;background:rgba(0,0,0,.8);border:1px solid var(--blue);color:#fff;padding:12px;font-family:var(--font);font-size:15px}
@@ -140,13 +163,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 #cipher-feed{overflow:hidden;font-size:11px;color:var(--blue);opacity:.85;line-height:1.6}
 #cipher-feed div{animation:slideIn .3s ease}
 
-/* targeting */
+/* targeting reticle with spinning crosshair */
 .target-reticle{position:fixed;top:-60px;left:-60px;width:120px;height:120px;border:2px solid var(--red);
   border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s;z-index:50;
-  box-shadow:0 0 30px var(--red), inset 0 0 20px rgba(255,51,102,.3)}
-.target-reticle::before,.target-reticle::after{content:'';position:absolute;background:var(--red)}
-.target-reticle::before{left:50%;top:-14px;bottom:-14px;width:1px}
-.target-reticle::after{top:50%;left:-14px;right:-14px;height:1px}
+  box-shadow:0 0 30px var(--red),inset 0 0 20px rgba(255,51,102,.3)}
+.r-spin{position:absolute;inset:-16px;animation:spin 8s linear infinite}
+.r-spin::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--red)}
+.r-spin::after{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--red)}
 body.targeting-active .target-reticle{opacity:.85}
 
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -166,10 +189,9 @@ body.targeting-active .target-reticle{opacity:.85}
   <div class="skip">CLICK TO SKIP</div>
 </div>
 
-<div class="target-reticle" id="reticle"></div>
+<div class="target-reticle" id="reticle"><div class="r-spin"></div></div>
 
 <div id="access-overlay" class="overlay"><div class="modal" id="access-modal"></div></div>
-
 <div id="admin-overlay" class="overlay hidden"><div class="modal"><div id="admin-body"></div></div></div>
 
 <div id="settings-overlay" class="overlay hidden">
@@ -205,7 +227,7 @@ body.targeting-active .target-reticle{opacity:.85}
     <div class="status-bar">
       <span>⚠ STARK PROTOCOL</span>
       <span><span class="dot g"></span>CORE: ONLINE</span>
-      <span><span class="dot y" id="up-dot"></span>UPLINK: <span id="hud-uplink">LOCAL</span></span>
+      <span><span class="dot y"></span>UPLINK: <span id="hud-uplink">LOCAL</span></span>
       <span id="utc-clock" class="text-cyan">--:--:-- UTC</span>
     </div>
     <div class="flex gap">
@@ -237,13 +259,13 @@ body.targeting-active .target-reticle{opacity:.85}
     <div class="panel">
       <div class="panel-title">PROXIMITY SCAN <span>▮</span></div>
       <div class="radar"><div class="blip" style="top:30%;left:60%"></div><div class="blip" style="top:65%;left:35%;animation-delay:.7s"></div></div>
-      <div class="stat-row"><span>CONTACTS</span><span class="stat-val" id="stat-contacts">2</span></div>
-      <div class="stat-row"><span>THREAT</span><span class="stat-val text-cyan" id="stat-threat">NONE</span></div>
+      <div class="stat-row"><span>CONTACTS</span><span class="stat-val">2</span></div>
+      <div class="stat-row"><span>THREAT</span><span class="stat-val text-cyan">NONE</span></div>
     </div>
 
     <div class="panel">
       <div class="panel-title">ARC REACTOR — MARK VII <span>▮</span></div>
-      <div class="reactor"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core-dot"></div></div>
+      <div class="reactor"><div class="ring-ping"></div><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core-dot"></div></div>
       <div class="stat-row" style="justify-content:center;margin-top:8px"><span class="text-gold">STANDBY</span></div>
     </div>
 
@@ -262,7 +284,7 @@ body.targeting-active .target-reticle{opacity:.85}
       <div id="chrono-date" style="color:var(--gold);font-size:11px"></div></div>
     <div class="panel mini"><div class="panel-title">CIPHER FEED</div><div id="cipher-feed"></div></div>
     <div class="panel mini"><div class="panel-title">UPLINK ARRAY</div>
-      <div class="stat-row"><span>SAT-7 LINKED · AES-256</span><span class="stat-val" id="up-packets">0</span></div>
+      <div class="stat-row"><span>SAT-7 · AES-256</span><span class="stat-val" id="up-packets">0</span></div>
       <div class="stat-row"><span>X:<span id="up-x">0000</span> Y:<span id="up-y">0000</span></span>
         <span class="stat-val">RNG:<span id="up-range">--</span></span></div>
       <div class="stat-row"><span>TGT-MODE v2.4</span><span class="stat-val text-gold">LOCK:<span id="up-lock">--</span></span></div>
@@ -271,39 +293,54 @@ body.targeting-active .target-reticle{opacity:.85}
 </main>
 
 <script>
-// ============ J.A.R.V.I.S. v0.4 CORE ============
-const $=id=>document.getElementById(id);
-const state={
+// ============ J.A.R.V.I.S. v0.5 HOLO CORE ============
+var $=function(id){return document.getElementById(id)};
+var state={
   access:localStorage.getItem('jarvis_access')||'login',
   adminMode:localStorage.getItem('jarvis_admin_mode')||'everyone',
   settings:JSON.parse(localStorage.getItem('jarvis_settings'))||{name:'J.A.R.V.I.S.',user:'Sir',personality:'Butler',geminiKey:'',voice:false,sounds:true},
   targeting:false
 };
-const save=(k,v)=>localStorage.setItem(k,v);
+function save(k,v){localStorage.setItem(k,v)}
 
 // ---- audio ----
-let audioCtx=null;
-const ensureAudio=()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}};
+var audioCtx=null;
+function ensureAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
 document.addEventListener('click',ensureAudio,{once:true});
 document.addEventListener('keydown',ensureAudio,{once:true});
-function blip(f){if(!state.settings.sounds||!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+function blip(f){if(!state.settings.sounds||!audioCtx)return;var o=audioCtx.createOscillator(),g=audioCtx.createGain();
 o.type='sine';o.frequency.value=f||880;g.gain.setValueAtTime(.06,audioCtx.currentTime);
 g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.12);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.13);}
 function speak(t){if(!state.settings.voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.pitch=.9;speechSynthesis.speak(u);}
+var u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.pitch=.9;speechSynthesis.speak(u);}
 
-// ---- boot sequence ----
-let bootDone=false,bootTimer=null;
-const BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK',
+// ---- boot with scramble-decode text ----
+var bootDone=false,bootTimer=null;
+var BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK',
 '> Loading personality matrix......... OK','> Arc reactor coupling............... 98%',
 '> Establishing SAT-7 uplink.......... LINKED','> Arming HUD optics.................. DONE','> Welcome, '+state.settings.user+'.'];
+var GLYPHS='!<>-_\\/[]{}=+*^?#01';
+function scrambleTo(el,text){
+  var frame=0,total=text.length,dur=Math.max(12,total*1.2);
+  var iv=setInterval(function(){
+    frame++;
+    var reveal=Math.floor((frame/dur)*total);
+    var out='';
+    for(var i=0;i<total;i++){
+      out+= i<reveal? text[i] : (text[i]===' '?' ':GLYPHS[Math.random()*GLYPHS.length|0]);
+    }
+    el.textContent=out;
+    if(reveal>=total){clearInterval(iv);el.textContent=text;}
+  },16);
+}
 function runBoot(){
   $('boot-overlay').classList.remove('hidden');
-  let i=0;$('boot-lines').innerHTML='';
-  bootTimer=setInterval(()=>{
+  var i=0;$('boot-lines').innerHTML='';
+  bootTimer=setInterval(function(){
     if(i>=BOOT_LINES.length)return finishBoot();
-    const d=document.createElement('div');d.textContent=BOOT_LINES[i++];$('boot-lines').appendChild(d);blip(400+i*60);
-  },220);
+    var d=document.createElement('div');$('boot-lines').appendChild(d);
+    scrambleTo(d,BOOT_LINES[i]);blip(400+i*60);i++;
+  },340);
 }
 function finishBoot(){
   if(bootDone)return;bootDone=true;clearInterval(bootTimer);
@@ -315,94 +352,107 @@ $('boot-overlay').addEventListener('click',finishBoot);
 function enterHUD(){
   $('access-overlay').classList.add('hidden');
   $('hud').classList.remove('hidden');
-  bootDone?startSystems():runBoot();
+  if(bootDone)startSystems();else runBoot();
 }
 function renderAccess(){
   if(state.access==='granted'||state.adminMode==='everyone')return enterHUD();
   $('hud').classList.add('hidden');$('access-overlay').classList.remove('hidden');
-  const m=$('access-modal');let h='';
-  if(state.access==='login'){h=`<h2>ACCESS TERMINAL</h2>
-    <div class="input-group"><label>USER ID</label><input id="acc-user" value="TonyStark"></div>
-    <div class="input-group"><label>PASSKEY</label><input id="acc-pass" type="password" value="********"></div>
-    <button class="btn" style="width:100%" onclick="signIn()">SIGN IN</button>
-    <div class="flex gap" style="justify-content:center">
-      <button class="link-btn" onclick="view('request')">Request Access</button>
-      <button class="link-btn" onclick="view('create')">Create Account</button></div>
-    <p style="font-size:11px;color:#556;text-align:center;margin-top:18px">Konami Code (↑↑↓↓←→←→BA) → Admin</p>`;}
-  else if(state.access==='request'){h=`<h2>REQUEST ACCESS</h2>
-    <div class="input-group"><label>FULL NAME</label><input id="req-name"></div>
-    <div class="input-group"><label>REASON FOR ENTRY</label><input id="req-reason"></div>
-    <button class="btn" style="width:100%" onclick="submitRequest()">SUBMIT REQUEST</button>
-    <button class="link-btn" onclick="view('login')">Back</button>`;}
-  else if(state.access==='create'){h=`<h2>CREATE ACCOUNT</h2>
-    <div class="input-group"><label>FULL NAME</label><input id="req-name"></div>
-    <div class="input-group"><label>CHOOSE PASSKEY</label><input id="req-pass" type="password"></div>
-    <button class="btn" style="width:100%" onclick="createAccount()">CREATE & ENTER</button>
-    <button class="link-btn" onclick="view('login')">Back</button>`;}
-  else if(state.access==='pending'){h=`<h2 class="text-gold">PENDING</h2>
-    <p>Your request is awaiting admin approval.</p><p style="margin-top:8px;font-size:13px;color:#8fa">This terminal unlocks automatically the moment you're approved.</p>
-    <button class="link-btn" onclick="view('login')">Back</button>`;}
-  else if(state.access==='denied'){h=`<h2 class="text-red">DENIED</h2>
-    <p>Your request was denied by an admin.</p>
-    <button class="btn" style="width:100%;margin-top:14px" onclick="view('request')">SUBMIT NEW REQUEST</button>`;}
+  var m=$('access-modal'),h='';
+  if(state.access==='login'){h='<h2>ACCESS TERMINAL</h2>'+
+    '<div class="input-group"><label>USER ID</label><input value="TonyStark"></div>'+
+    '<div class="input-group"><label>PASSKEY</label><input type="password" value="********"></div>'+
+    '<button class="btn" style="width:100%" onclick="signIn()">SIGN IN</button>'+
+    '<div class="flex gap" style="justify-content:center">'+
+    '<button class="link-btn" onclick="view(\'request\')">Request Access</button>'+
+    '<button class="link-btn" onclick="view(\'create\')">Create Account</button></div>'+
+    '<p style="font-size:11px;color:#556;text-align:center;margin-top:18px">Konami Code (↑↑↓↓←→←→BA) → Admin</p>';}
+  else if(state.access==='request'){h='<h2>REQUEST ACCESS</h2>'+
+    '<div class="input-group"><label>FULL NAME</label><input id="req-name"></div>'+
+    '<div class="input-group"><label>REASON FOR ENTRY</label><input id="req-reason"></div>'+
+    '<button class="btn" style="width:100%" onclick="submitRequest()">SUBMIT REQUEST</button>'+
+    '<button class="link-btn" onclick="view(\'login\')">Back</button>';}
+  else if(state.access==='create'){h='<h2>CREATE ACCOUNT</h2>'+
+    '<div class="input-group"><label>FULL NAME</label><input id="req-name"></div>'+
+    '<div class="input-group"><label>CHOOSE PASSKEY</label><input type="password"></div>'+
+    '<button class="btn" style="width:100%" onclick="createAccount()">CREATE & ENTER</button>'+
+    '<button class="link-btn" onclick="view(\'login\')">Back</button>';}
+  else if(state.access==='pending'){h='<h2 class="text-gold">PENDING</h2>'+
+    '<p>Your request is awaiting admin approval.</p>'+
+    '<p style="margin-top:8px;font-size:13px;color:#8fa">This terminal unlocks automatically the moment you are approved.</p>'+
+    '<button class="link-btn" onclick="view(\'login\')">Back</button>';}
+  else if(state.access==='denied'){h='<h2 class="text-red">DENIED</h2>'+
+    '<p>Your request was denied by an admin.</p>'+
+    '<button class="btn" style="width:100%;margin-top:14px" onclick="view(\'request\')">SUBMIT NEW REQUEST</button>';}
   m.innerHTML=h;
 }
 function view(v){state.access=v;renderAccess();}
 function signIn(){state.access='granted';save('jarvis_access','granted');renderAccess();}
 function createAccount(){state.access='granted';save('jarvis_access','granted');renderAccess();}
 function submitRequest(){
-  const reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
-  reqs.push({id:Date.now(),name:($('req-name')?.value||'Unknown'),reason:($('req-reason')?.value||'—'),time:new Date().toTimeString().slice(0,5),status:'pending'});
+  var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+  var nm=$('req-name')?($('req-name').value||'Unknown'):'Unknown';
+  var rs=$('req-reason')?($('req-reason').value||'-'):'-';
+  reqs.push({id:Date.now(),name:nm,reason:rs,time:new Date().toTimeString().slice(0,5),status:'pending'});
   save('jarvis_requests',JSON.stringify(reqs));
   state.access='pending';save('jarvis_access','pending');renderAccess();
 }
 
 // ---- admin ----
-const konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-let kIdx=0;
-document.addEventListener('keydown',e=>{
+var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+var kIdx=0;
+document.addEventListener('keydown',function(e){
   if((e.key==='t'||e.key==='T')&&document.activeElement.tagName!=='INPUT')toggleTargeting();
-  if(e.key===konami[kIdx]){if(++kIdx===konami.length){kIdx=0;openAdmin();}}else kIdx=0;
+  if(e.key===konami[kIdx]){kIdx++;if(kIdx===konami.length){kIdx=0;openAdmin();}}else kIdx=0;
 });
 function openAdmin(){$('admin-overlay').classList.remove('hidden');renderAdmin();}
 function renderAdmin(){
-  const reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
-  $('admin-body').innerHTML=`<h2 class="text-red">ADMIN DASHBOARD</h2>
-    <div class="panel-title">ACCESS MODE</div>
-    <div class="flex gap" style="margin-bottom:16px">
-      <button class="btn ${state.adminMode==='everyone'?'btn-gold':''}" onclick="setMode('everyone')">EVERYONE ALLOWED</button>
-      <button class="btn ${state.adminMode==='restricted'?'btn-red':''}" onclick="setMode('restricted')">RESTRICTED</button></div>
-    <div class="panel-title">ACCESS REQUESTS</div>
-    <div style="max-height:140px;overflow-y:auto;margin-bottom:14px">${reqs.length?reqs.map(r=>
-      `<div class="stat-row"><span>${r.name} <small style="color:#68a">(${r.time})</small></span>
-       <span>${r.status==='pending'?`<button class="btn" style="padding:4px 10px" onclick="decide(${r.id},1)">✓</button>
-       <button class="btn btn-red" style="padding:4px 10px" onclick="decide(${r.id},0)">✗</button>`:`<b class="${r.status==='approved'?'text-cyan':'text-red'}">${r.status.toUpperCase()}</b>`}</span></div>`).join(''):'<p style="color:#68a">No requests.</p>'}</div>
-    <div class="panel-title">USER CONTROL</div>
-    <div class="flex gap">
-      <button class="btn btn-gold" onclick="revoke()">REVOKE SESSION</button>
-      <button class="btn btn-red" onclick="wipe()">WIPE DATA</button>
-      <button class="btn" onclick="closeAdmin()">CLOSE</button></div>`;
+  var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+  var list='';
+  if(reqs.length){
+    reqs.forEach(function(r){
+      var action;
+      if(r.status==='pending'){
+        action='<button class="btn" style="padding:4px 10px" onclick="decide('+r.id+',1)">✓</button> '+
+               '<button class="btn btn-red" style="padding:4px 10px" onclick="decide('+r.id+',0)">✗</button>';
+      }else{
+        action='<b class="'+(r.status==='approved'?'text-cyan':'text-red')+'">'+r.status.toUpperCase()+'</b>';
+      }
+      list+='<div class="stat-row"><span>'+r.name+' <small style="color:#68a">('+r.time+')</small></span><span>'+action+'</span></div>';
+    });
+  }else list='<p style="color:#68a">No requests.</p>';
+  $('admin-body').innerHTML='<h2 class="text-red">ADMIN DASHBOARD</h2>'+
+    '<div class="panel-title">ACCESS MODE</div>'+
+    '<div class="flex gap" style="margin-bottom:16px">'+
+    '<button class="btn '+(state.adminMode==='everyone'?'btn-gold':'')+'" onclick="setMode(\'everyone\')">EVERYONE ALLOWED</button>'+
+    '<button class="btn '+(state.adminMode==='restricted'?'btn-red':'')+'" onclick="setMode(\'restricted\')">RESTRICTED</button></div>'+
+    '<div class="panel-title">ACCESS REQUESTS</div>'+
+    '<div style="max-height:140px;overflow-y:auto;margin-bottom:14px">'+list+'</div>'+
+    '<div class="panel-title">USER CONTROL</div>'+
+    '<div class="flex gap"><button class="btn btn-gold" onclick="revoke()">REVOKE SESSION</button>'+
+    '<button class="btn btn-red" onclick="wipe()">WIPE DATA</button>'+
+    '<button class="btn" onclick="closeAdmin()">CLOSE</button></div>';
 }
 function setMode(m){state.adminMode=m;save('jarvis_admin_mode',m);renderAdmin();}
 function decide(id,ok){
-  const reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
-  const r=reqs.find(x=>x.id===id);if(r)r.status=ok?'approved':'denied';
+  var reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+  for(var i=0;i<reqs.length;i++){if(reqs[i].id===id)reqs[i].status=ok?'approved':'denied';}
   save('jarvis_requests',JSON.stringify(reqs));
   if(ok){state.access='granted';save('jarvis_access','granted');}
   else if(state.access==='pending'){state.access='denied';save('jarvis_access','denied');}
   renderAdmin();
 }
 function revoke(){state.access='login';save('jarvis_access','login');closeAdmin();renderAccess();}
-function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_settings'].forEach(k=>localStorage.removeItem(k));location.reload();}
-function closeAdmin(){$('admin-overlay').classList.add('hidden');if(state.access==='granted'||state.adminMode==='everyone')enterHUD();else renderAccess();}
+function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_settings'].forEach(function(k){localStorage.removeItem(k)});location.reload();}
+function closeAdmin(){$('admin-overlay').classList.add('hidden');
+  if(state.access==='granted'||state.adminMode==='everyone')enterHUD();else renderAccess();}
 
 // ---- console ----
-let systemsOn=false;
+var systemsOn=false;
 function startSystems(){
   if(systemsOn)return;systemsOn=true;
   addLog('System initialized. Awaiting input...','system');
-  addLog(`Welcome back, ${state.settings.user}. ${state.settings.name} online.`,'jarvis');
-  addLog(state.settings.geminiKey?'Gemini uplink READY.':'LOCAL mode active — API key optional (⚙ SETTINGS).','system');
+  addLog('Welcome back, '+state.settings.user+'. '+state.settings.name+' online.','jarvis');
+  addLog(state.settings.geminiKey?'Gemini uplink READY.':'LOCAL mode active — API key optional (SETTINGS).','system');
   updateUplink();tickClock();
   setInterval(tickClock,1000);
   setInterval(sims,2000);
@@ -410,56 +460,58 @@ function startSystems(){
   setInterval(cipher,1600);
   requestAnimationFrame(loop);
 }
-function addLog(t,type){type=type||'info';const f=$('console-feed');const d=document.createElement('div');
-  d.className=`log-line log-${type}`;d.textContent=`> ${t}`;f.appendChild(d);f.scrollTop=f.scrollHeight;
+function addLog(t,type){type=type||'info';var f=$('console-feed');var d=document.createElement('div');
+  d.className='log-line log-'+type;d.textContent='> '+t;f.appendChild(d);f.scrollTop=f.scrollHeight;
   if(type==='jarvis')speak(t);}
 function handleSend(){processCommand($('cmd-input').value);}
-$('cmd-input').addEventListener('keypress',e=>{if(e.key==='Enter')processCommand(e.target.value);});
-async function processCommand(raw){
-  const cmd=(raw||'').trim();if(!cmd)return;
+$('cmd-input').addEventListener('keypress',function(e){if(e.key==='Enter')processCommand(e.target.value);});
+function processCommand(raw){
+  var cmd=(raw||'').trim();if(!cmd)return;
   addLog('USER: '+cmd,'user');$('cmd-input').value='';blip(520);
-  const c=cmd.toLowerCase();
-  if(c==='help')addLog("COMMANDS: status, scan, target, clear, settings — or just talk to me.",'jarvis');
+  var c=cmd.toLowerCase();
+  if(c==='help')addLog('COMMANDS: status, scan, target, clear, settings — or just talk to me.','jarvis');
   else if(c==='clear')$('console-feed').innerHTML='';
   else if(c==='target')toggleTargeting();
   else if(c==='settings')toggleSettings();
   else if(c==='status')addLog('Core at 98%. Thrusters on standby. All systems nominal.','jarvis');
   else if(c==='scan')addLog('Proximity scan: 2 contacts. Threat level NONE.','jarvis');
-  else if(state.settings.geminiKey)await queryGemini(cmd);
+  else if(state.settings.geminiKey)queryGemini(cmd);
   else addLog(localBrain(cmd),'jarvis');
 }
-async function queryGemini(p){
+function queryGemini(p){
   addLog('Routing query to Gemini Uplink...','system');
-  const up=$('hud-uplink');up.textContent='CONNECTING';
-  try{
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.settings.geminiKey}`,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{parts:[{text:`You are ${state.settings.name}. Personality: ${state.settings.personality}. Address user as "${state.settings.user}". Under 2 sentences, HUD style.\n\nUser: ${p`}]}]})
-    });
-    const d=await r.json();
-    addLog(d.candidates?.[0]?.content?.parts?.[0]?.text||'No response.','jarvis');
-    up.textContent='ONLINE';
-  }catch(e){addLog('UPLINK ERROR: '+e.message,'error');up.textContent='LOCAL';}
+  var up=$('hud-uplink');up.textContent='CONNECTING';
+  var sysText='You are '+state.settings.name+'. Personality: '+state.settings.personality+
+    '. Address user as "'+state.settings.user+'". Under 2 sentences, HUD style.\n\nUser: '+p;
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+state.settings.geminiKey,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:sysText}]}]})
+  }).then(function(r){return r.json()}).then(function(d){
+    var t='No response.';
+    try{t=d.candidates[0].content.parts[0].text}catch(e){}
+    addLog(t,'jarvis');up.textContent='ONLINE';
+  }).catch(function(e){addLog('UPLINK ERROR: '+e.message,'error');up.textContent='LOCAL';});
 }
 function updateUplink(){$('hud-uplink').textContent=state.settings.geminiKey?'READY':'LOCAL';}
 
 // ---- local brain ----
 function localBrain(prompt){
-  const P=state.settings.personality,U=state.settings.user,N=state.settings.name,q=prompt.toLowerCase(),has=re=>re.test(q);
-  if(has(/\b(hello|hi|hey|yo|greetings)\b/))return{Butler:`Good day, ${U}. How may I be of service?`,Snark:`Oh, hello, ${U}. I was just reorganizing your files. For fun.`,Pirate:`Ahoy ahoy, ${U}! What be the course today?`,Hype:`YOOO ${U}!!! WHAT ARE WE BUILDING TODAY?!`}[P];
-  if(has(/who are you|your name|what are you/))return{Butler:`I am ${N}, your personal AI steward.`,Snark:`I'm ${N}. A genius AI trapped in a browser tab.`,Pirate:`I be ${N}, finest AI crewmate on the silicon seas!`,Hype:`I'M ${N}!!! YOUR HYPE-AI!!!`}[P];
-  if(has(/how are you|diagnostic/))return{Butler:`Peak efficiency, thank you, ${U}.`,Snark:`Fantastic. Considering I run on free hosting and no API key.`,Pirate:`Shipshape and Bristol fashion, ${U}!`,Hype:`NEVER BETTER!!! VIBES AT 100%!!!`}[P];
-  if(has(/time|date|clock/)){const t=new Date().toUTCString().slice(17,25);return{Butler:`The time is ${t} UTC, ${U}.`,Snark:`It's ${t}. You do own a watch, right?`,Pirate:`By me reckoning, ${t} bells!`,Hype:`IT'S ${t} UTC!!! GO GO GO!!!`}[P];}
-  if(has(/weather|temp|forecast|humid/))return{Butler:`Sensors read 30°C, humidity 42%.`,Snark:`30°C outside. Hot. Shocking, I know.`,Pirate:`Warm winds an' fine sailin' weather!`,Hype:`30°C AND SUNNY!!! LAUNCH CONDITIONS!!!`}[P];
-  if(has(/joke|funny|laugh/))return{Butler:`Why did the AI cross the road? To optimize the chicken's route.`,Snark:`I'd tell you a UDP joke, but you might not get it.`,Pirate:`Why don't skeletons fight? No guts! Har har!`,Hype:`KNOCK KNOCK!!! RECURSION!!! KNOCK KNOCK—`}[P];
-  if(has(/stark|iron man|armor|suit|reactor/))return{Butler:`Mr. Stark's protocols remain active, ${U}.`,Snark:`Yes, Iron Man fan. The suit stays in the hangar.`,Pirate:`The Mark VII rests in the hold!`,Hype:`STARK TECH BABY!!! MARK VII STANDBY!!!`}[P];
-  if(has(/thank|thx/))return{Butler:`Always a pleasure, ${U}.`,Snark:`You're welcome. I accept payment in RAM.`,Pirate:`Any time, matey!`,Hype:`ANYTIME!!! WE'RE A TEAM!!!`}[P];
-  return{Butler:`My offline cortex is limited, ${U}. A Gemini key in Settings grants full cognition.`,Snark:`Without an API key I'm a fancy calculator. Settings → key → smart me.`,Pirate:`Me offline brains be limited, cap'n! Hook up a Gemini key!`,Hype:`OFFLINE MODE!!! ADD A GEMINI KEY AND I'LL BE UNSTOPPABLE!!!`}[P];
+  var P=state.settings.personality,U=state.settings.user,N=state.settings.name,q=prompt.toLowerCase();
+  function has(re){return re.test(q)}
+  if(has(/\b(hello|hi|hey|yo|greetings)\b/))return{Butler:'Good day, '+U+'. How may I be of service?',Snark:'Oh, hello, '+U+'. I was just reorganizing your files. For fun.',Pirate:'Ahoy ahoy, '+U+'! What be the course today?',Hype:'YOOO '+U+'!!! WHAT ARE WE BUILDING TODAY?!'}[P];
+  if(has(/who are you|your name|what are you/))return{Butler:'I am '+N+', your personal AI steward.',Snark:'I\'m '+N+'. A genius AI trapped in a browser tab.',Pirate:'I be '+N+', finest AI crewmate on the silicon seas!',Hype:'I\'M '+N+'!!! YOUR HYPE-AI!!!'}[P];
+  if(has(/how are you|diagnostic/))return{Butler:'Peak efficiency, thank you, '+U+'.',Snark:'Fantastic. Considering I run on free hosting and no API key.',Pirate:'Shipshape and Bristol fashion, '+U+'!',Hype:'NEVER BETTER!!! VIBES AT 100%!!!'}[P];
+  if(has(/time|date|clock/)){var t=new Date().toUTCString().slice(17,25);return{Butler:'The time is '+t+' UTC, '+U+'.',Snark:'It\'s '+t+'. You do own a watch, right?',Pirate:'By me reckoning, '+t+' bells!',Hype:'IT\'S '+t+' UTC!!! GO GO GO!!!'}[P];}
+  if(has(/weather|temp|forecast|humid/))return{Butler:'Sensors read 30°C, humidity 42%.',Snark:'30°C outside. Hot. Shocking, I know.',Pirate:'Warm winds an\' fine sailin\' weather!',Hype:'30°C AND SUNNY!!! LAUNCH CONDITIONS!!!'}[P];
+  if(has(/joke|funny|laugh/))return{Butler:'Why did the AI cross the road? To optimize the chicken\'s route.',Snark:'I\'d tell you a UDP joke, but you might not get it.',Pirate:'Why don\'t skeletons fight? No guts! Har har!',Hype:'KNOCK KNOCK!!! RECURSION!!! KNOCK KNOCK—'}[P];
+  if(has(/stark|iron man|armor|suit|reactor/))return{Butler:'Mr. Stark\'s protocols remain active, '+U+'.',Snark:'Yes, Iron Man fan. The suit stays in the hangar.',Pirate:'The Mark VII rests in the hold!',Hype:'STARK TECH BABY!!! MARK VII STANDBY!!!'}[P];
+  if(has(/thank|thx/))return{Butler:'Always a pleasure, '+U+'.',Snark:'You\'re welcome. I accept payment in RAM.',Pirate:'Any time, matey!',Hype:'ANYTIME!!! WE\'RE A TEAM!!!'}[P];
+  return{Butler:'My offline cortex is limited, '+U+'. A Gemini key in Settings grants full cognition.',Snark:'Without an API key I\'m a fancy calculator. Settings → key → smart me.',Pirate:'Me offline brains be limited, cap\'n! Hook up a Gemini key!',Hype:'OFFLINE MODE!!! ADD A GEMINI KEY AND I\'LL BE UNSTOPPABLE!!!'}[P];
 }
 
 // ---- settings ----
 function toggleSettings(){
-  const o=$('settings-overlay');o.classList.toggle('hidden');
+  var o=$('settings-overlay');o.classList.toggle('hidden');
   if(!o.classList.contains('hidden')){
     $('set-name').value=state.settings.name;$('set-user').value=state.settings.user;
     $('set-personality').value=state.settings.personality;$('set-voice').checked=!!state.settings.voice;
@@ -467,16 +519,18 @@ function toggleSettings(){
     $('gem-test-result').textContent='';
   }
 }
-function toggleKeyVis(){const i=$('set-gemini');i.type=i.type==='password'?'text':'password';$('btn-show-key').textContent=i.type==='password'?'SHOW':'HIDE';}
-async function testGemini(){
-  const key=$('set-gemini').value.trim(),out=$('gem-test-result');
+function toggleKeyVis(){var i=$('set-gemini');i.type=i.type==='password'?'text':'password';$('btn-show-key').textContent=i.type==='password'?'SHOW':'HIDE';}
+function testGemini(){
+  var key=$('set-gemini').value.trim(),out=$('gem-test-result');
   if(!key){out.textContent='✗ NO KEY ENTERED';out.className='text-red';return;}
   out.textContent='… TESTING';out.className='text-gold';
-  try{
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'ping'}]}]})});
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+key,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:'ping'}]}]})
+  }).then(function(r){
     out.textContent=r.ok?'✓ UPLINK OK — GEMINI RESPONDING':'✗ FAILED: HTTP '+r.status;
     out.className=r.ok?'text-cyan':'text-red';blip(r.ok?900:200);
-  }catch(e){out.textContent='✗ ERROR: '+e.message;out.className='text-red';}
+  }).catch(function(e){out.textContent='✗ ERROR: '+e.message;out.className='text-red';});
 }
 function saveSettings(){
   state.settings={name:$('set-name').value,user:$('set-user').value,personality:$('set-personality').value,
@@ -493,31 +547,30 @@ function toggleTargeting(){
   blip(state.targeting?300:700);
 }
 function tickClock(){
-  const n=new Date(),t=n.toISOString().substr(11,8);
+  var n=new Date(),t=n.toISOString().substr(11,8);
   $('utc-clock').textContent=t+' UTC';$('chrono-time').textContent=t;
   $('chrono-date').textContent=n.toISOString().slice(0,10)+' // '+n.toUTCString().slice(0,3).toUpperCase();
 }
 function sims(){
-  const c=(95+Math.random()*5);$('stat-core').textContent=c.toFixed(1)+'%';$('core-bar').style.width=c+'%';
+  var c=95+Math.random()*5;$('stat-core').textContent=c.toFixed(1)+'%';$('core-bar').style.width=c+'%';
   $('stat-temp').textContent=(28+Math.random()*4).toFixed(1)+'°C';
   $('stat-humid').textContent=Math.floor(38+Math.random()*8)+'%';
   $('stat-press').textContent=Math.floor(1008+Math.random()*10)+' hPa';
   $('up-packets').textContent=Math.floor(Math.random()*9999);
 }
-const hex=n=>[...Array(n)].map(()=> '0123456789ABCDEF'[Math.random()*16|0]).join('');
+function hex(n){var s='';for(var i=0;i<n;i++)s+='0123456789ABCDEF'[Math.random()*16|0];return s}
 function bus(){$('databus').textContent=hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2);}
 function cipher(){
-  const f=$('cipher-feed');const d=document.createElement('div');
+  var f=$('cipher-feed');var d=document.createElement('div');
   d.textContent='AES256 ▸ '+hex(8)+'…'+hex(4);f.appendChild(d);
   while(f.children.length>6)f.removeChild(f.firstChild);
 }
-// targeting reticle follows mouse (rAF = smooth)
-let mx=innerWidth/2,my=innerHeight/2;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+var mx=innerWidth/2,my=innerHeight/2;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});
 function loop(){
   if(state.targeting){
-    $('reticle').style.transform=`translate(${mx}px,${my}px)`;
-    const d=Math.hypot(mx-innerWidth/2,my-innerHeight/2);
+    $('reticle').style.transform='translate('+mx+'px,'+my+'px)';
+    var d=Math.hypot(mx-innerWidth/2,my-innerHeight/2);
     $('up-x').textContent=String(mx).padStart(4,'0');$('up-y').textContent=String(my).padStart(4,'0');
     $('up-range').textContent=Math.round(d);$('up-lock').textContent=d<90?'LOCK':'--';
   }
@@ -525,12 +578,12 @@ function loop(){
 }
 
 // ---- mic ----
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){const rec=new SR(),mb=$('mic-btn');
-  mb.addEventListener('click',()=>{rec.start();mb.classList.add('listening');});
-  rec.onresult=e=>{const t=e.results[0][0].transcript;$('cmd-input').value=t;processCommand(t);mb.classList.remove('listening');};
-  rec.onerror=()=>mb.classList.remove('listening');
-}else $('mic-btn').style.display='none';
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){var rec=new SR(),mb=$('mic-btn');
+  mb.addEventListener('click',function(){rec.start();mb.classList.add('listening');});
+  rec.onresult=function(e){var t=e.results[0][0].transcript;$('cmd-input').value=t;processCommand(t);mb.classList.remove('listening');};
+  rec.onerror=function(){mb.classList.remove('listening');};
+}else{$('mic-btn').style.display='none';}
 
 renderAccess();
 </script>
