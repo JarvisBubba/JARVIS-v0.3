@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. // STARK TERMINAL v2.1</title>
+<title>J.A.R.V.I.S. // STARK TERMINAL v2.2</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%2335c4ff' stroke-width='8'/><circle cx='50' cy='50' r='15' fill='%2335c4ff'/></svg>">
 <meta property="og:title" content="J.A.R.V.I.S. // Stark Terminal">
-<meta property="og:description" content="A living Stark HUD in your browser. Voice commands, AI uplink, global comms.">
+<meta property="og:description" content="A living Stark HUD in your browser. Voice commands, AI uplink, holo board, global comms.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#35c4ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,8 +26,7 @@ body.targeting-active{--cyan:#ff3366;--blue:#b71c1c;--gold:#ff9db0;--bg:#150409;
 .flex{display:flex}.gap{gap:8px}
 .text-cyan{color:var(--cyan)}.text-gold{color:var(--gold)}.text-red{color:var(--red)}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
-#glow{position:fixed;width:320px;height:320px;border-radius:50%;pointer-events:none;z-index:1;
-background:radial-gradient(circle,rgba(53,196,255,.10),transparent 60%);transform:translate(-50%,-50%)}
+#glow{position:fixed;width:320px;height:320px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(53,196,255,.10),transparent 60%);transform:translate(-50%,-50%)}
 #scanlines{position:fixed;inset:0;pointer-events:none;z-index:70;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
 #scanlines::after{content:'';position:absolute;left:0;right:0;height:160px;top:-25%;background:linear-gradient(180deg,transparent,rgba(53,196,255,.05),transparent);animation:sweep 9s linear infinite}
 @keyframes sweep{to{top:125%}}
@@ -66,8 +65,7 @@ background:radial-gradient(circle,rgba(53,196,255,.10),transparent 60%);transfor
 #hud.on{animation:powerOn .8s cubic-bezier(.2,.8,.2,1)}
 @keyframes powerOn{0%{opacity:0;filter:brightness(4) saturate(0);transform:scale(1.05)}55%{filter:brightness(1.7)}100%{opacity:1;filter:none;transform:none}}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--cyan);padding-bottom:8px;position:relative}
-header::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px;
-background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:hflow 4s linear infinite}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:hflow 4s linear infinite}
 @keyframes hflow{0%{background-position:-60% 0}100%{background-position:160% 0}}
 .logo{font-family:var(--head);font-size:20px;color:var(--cyan);animation:glitch 5s infinite}
 @keyframes glitch{0%,86%,100%{text-shadow:0 0 16px var(--cyan)}88%{text-shadow:-2px 0 var(--red),2px 0 var(--cyan),0 0 16px var(--cyan)}92%{text-shadow:2px 0 var(--red),-2px 0 var(--cyan),0 0 16px var(--cyan)}96%{text-shadow:0 0 16px var(--cyan)}}
@@ -93,12 +91,9 @@ background:linear-gradient(90deg,transparent,var(--cyan),transparent);background
 .main-grid{flex:1;display:grid;grid-template-columns:290px 1fr 320px;gap:8px;min-height:0}
 .col{display:flex;flex-direction:column;gap:8px;min-height:0}
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.reactor-big{position:relative;width:min(48vh,460px);aspect-ratio:1}
+.reactor-big{position:relative;width:min(44vh,430px);aspect-ratio:1}
 .rb{position:absolute;border-radius:50%}
-.rb0{inset:-3%;background:repeating-conic-gradient(rgba(53,196,255,.8) 0deg .8deg,transparent .8deg 6deg);
--webkit-mask:radial-gradient(circle,transparent 60%,#000 61%,#000 66%,transparent 67%);
-mask:radial-gradient(circle,transparent 60%,#000 61%,#000 66%,transparent 67%);
-animation:spin 90s linear infinite;opacity:.55}
+.rb0{inset:-3%;background:repeating-conic-gradient(rgba(53,196,255,.8) 0deg .8deg,transparent .8deg 6deg);-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%,#000 66%,transparent 67%);mask:radial-gradient(circle,transparent 60%,#000 61%,#000 66%,transparent 67%);animation:spin 90s linear infinite;opacity:.55}
 .rb1{inset:0;border:2px dashed rgba(53,196,255,.5);animation:spin 40s linear infinite}
 .rb2{inset:5%;border:1px solid rgba(53,196,255,.35);border-top:3px solid var(--cyan);animation:spin 8s linear infinite}
 .rb3{inset:11%;border:2px dotted rgba(53,196,255,.4);animation:spin 24s linear infinite reverse}
@@ -113,9 +108,7 @@ animation:spin 90s linear infinite;opacity:.55}
 body.overdrive .rb2,body.overdrive .rb4{animation-duration:1s}
 body.overdrive .core-tri{filter:drop-shadow(0 0 60px var(--gold))}
 .stark-banner{font-family:var(--head);font-size:clamp(14px,2.4vw,26px);letter-spacing:6px;color:var(--cyan);text-shadow:0 0 20px var(--cyan);border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);padding:6px 40px;transform:skewX(-8deg);animation:glitch 7s infinite}
-.console-panel{border:1px solid transparent;
-background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(90deg,var(--cyan),var(--blue) 14px,var(--cyan) 28px) border-box;
-background-size:auto,300% 100%;animation:panelIn .6s ease backwards,borderFlow 5s linear infinite}
+.console-panel{border:1px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(90deg,var(--cyan),var(--blue) 14px,var(--cyan) 28px) border-box;background-size:auto,300% 100%;animation:panelIn .6s ease backwards,borderFlow 5s linear infinite}
 @keyframes borderFlow{from{background-position:0 0,0 0}to{background-position:0 0,300% 0}}
 #console-feed{flex:1;background:rgba(0,0,0,.6);padding:10px;overflow-y:auto;font-size:12px;line-height:1.6;margin-bottom:6px;border:1px solid rgba(53,196,255,.2);min-height:80px}
 .log-line{margin-bottom:4px;animation:slideIn .25s ease}
@@ -132,6 +125,18 @@ background-size:auto,300% 100%;animation:panelIn .6s ease backwards,borderFlow 5
 .mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1s infinite;box-shadow:0 0 14px var(--red)}
 .bigclock{font-family:var(--head);font-size:30px;color:var(--cyan);text-shadow:0 0 14px var(--cyan);letter-spacing:2px}
 .classified{color:var(--red);font-size:10px;line-height:1.8;letter-spacing:1px}
+/* HOLO BOARD */
+#board-overlay{position:fixed;inset:0;z-index:900;display:flex;justify-content:center;align-items:center;background:rgba(2,6,12,.6);backdrop-filter:blur(3px);animation:fadeIn .25s}
+.board{width:min(880px,94vw);height:min(580px,86vh);background:rgba(4,18,34,.94);border:1px solid var(--cyan);box-shadow:0 0 70px rgba(53,196,255,.28),inset 0 0 60px rgba(53,196,255,.05);display:flex;flex-direction:column;padding:14px;gap:10px;animation:boardIn .4s cubic-bezier(.2,.9,.3,1.2);position:relative}
+.board::before,.board::after{content:'';position:absolute;width:20px;height:20px}
+.board::before{top:-2px;left:-2px;border-top:3px solid var(--cyan);border-left:3px solid var(--cyan)}
+.board::after{bottom:-2px;right:-2px;border-bottom:3px solid var(--cyan);border-right:3px solid var(--cyan)}
+@keyframes boardIn{from{opacity:0;transform:scale(.88) translateY(30px)}to{opacity:1;transform:none}}
+.board-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--head);font-size:12px;letter-spacing:2px}
+#board-canvas{flex:1;background:rgba(0,0,0,.55);border:1px solid rgba(53,196,255,.25);width:100%;min-height:0}
+#board-steps{max-height:36%;overflow-y:auto;font-size:14px;line-height:1.9;color:var(--cyan);padding:4px 8px}
+#board-steps .step{animation:slideIn .3s ease}
+#board-steps .res{color:var(--gold);font-size:18px;font-family:var(--head);letter-spacing:2px;text-shadow:0 0 12px var(--gold)}
 .target-reticle{position:fixed;top:-60px;left:-60px;width:120px;height:120px;border:2px solid var(--red);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s;z-index:50;box-shadow:0 0 30px var(--red)}
 .r-spin{position:absolute;inset:-16px;animation:spin 8s linear infinite}
 .r-spin::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--red)}
@@ -155,6 +160,16 @@ body.targeting-active .target-reticle{opacity:.85}
 <div class="target-reticle" id="reticle"><div class="r-spin"></div></div>
 <div id="access-overlay" class="overlay"><div class="modal" id="access-modal"></div></div>
 <div id="admin-overlay" class="overlay hidden"><div class="modal"><div id="admin-body"></div></div></div>
+
+<div id="board-overlay" class="hidden">
+  <div class="board">
+    <div class="board-head"><span class="text-gold">◫ HOLO BOARD // VISUAL CORTEX</span>
+      <button class="btn btn-red" style="padding:4px 12px" onclick="hideBoard()">✕ CLOSE</button></div>
+    <canvas id="board-canvas"></canvas>
+    <div id="board-steps"></div>
+  </div>
+</div>
+
 <div id="settings-overlay" class="overlay hidden">
   <div class="modal">
     <h2>⚙ SYSTEM SETTINGS</h2>
@@ -174,7 +189,7 @@ body.targeting-active .target-reticle{opacity:.85}
       <small style="color:var(--blue)">Free key at aistudio.google.com · stored locally</small></div>
     <div id="gem-test-result" style="font-size:12px;margin-bottom:10px"></div>
     <div class="classified" style="border:1px dashed var(--red);padding:8px;margin-bottom:12px">
-      v0.3 BETA — CLASSIFIED<br>▓▓▓▓ uplink protocol · Project U▓▓▓<br>Neural ▓▓▓ sync · ▓▓-grade encryption</div>
+      v0.3 BETA — CLASSIFIED<br>▓▓▓ uplink protocol · Project U▓▓<br>Neural ▓▓▓ sync · ▓▓-grade encryption</div>
     <div class="flex gap">
       <button class="btn" onclick="saveSettings()">SAVE</button>
       <button class="btn btn-gold" onclick="testGemini()">TEST</button>
@@ -198,6 +213,7 @@ body.targeting-active .target-reticle{opacity:.85}
       <div class="nm"><b>J.A.R.V.I.S. // MK VII</b><br>User: <span id="id-user">Sir</span> · CLR <span id="id-clearance">1</span><br><small style="color:var(--gold)" id="id-since"></small></div>
     </div>
     <div class="flex gap">
+      <button class="btn" onclick="toggleBoard()">◫ BOARD</button>
       <button class="btn" onclick="toggleTargeting()">◎ TARGET</button>
       <a class="btn btn-gold" href="chat.html">💬 CHAT</a>
       <button class="btn" onclick="toggleSettings()">⚙ SETTINGS</button>
@@ -277,7 +293,7 @@ body.targeting-active .target-reticle{opacity:.85}
 </main>
 
 <script>
-// ============ J.A.R.V.I.S. v2.1 ============
+// ============ J.A.R.V.I.S. v2.2 + HOLO BOARD ============
 var $=function(id){return document.getElementById(id)};
 var state={
   access:localStorage.getItem('jarvis_access')||'login',
@@ -310,10 +326,9 @@ g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.12);o.connect(g)
 function speak(t){if(!state.settings.voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();
 var u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.pitch=.9;speechSynthesis.speak(u);}
 
-// constellation field
 var cv=$('stars'),g2=cv.getContext('2d'),pts=[];
 function sizeCv(){cv.width=innerWidth;cv.height=innerHeight;}
-addEventListener('resize',sizeCv);sizeCv();
+addEventListener('resize',function(){sizeCv();sizeBoard();});sizeCv();
 for(var pi=0;pi<60;pi++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,z:Math.random()*1.4+.3,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2});
 function drawStars(){
   g2.clearRect(0,0,cv.width,cv.height);
@@ -329,7 +344,7 @@ function drawStars(){
 }
 
 var bootDone=false,bootTimer=null;
-var BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK','> Loading personality matrix......... OK','> Arc reactor coupling............... 98%','> Establishing SAT-7 uplink.......... LINKED','> Arming HUD optics.................. DONE','> Welcome, '+state.settings.user+'.'];
+var BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK','> Loading personality matrix......... OK','> Arc reactor coupling............... 98%','> Establishing SAT-7 uplink.......... LINKED','> Calibrating HOLO BOARD............. READY','> Welcome, '+state.settings.user+'.'];
 var GLYPHS='!<>-_\\/[]{}=+*^?#01';
 function scrambleTo(el,text){var frame=0,total=text.length,dur=Math.max(12,total*1.1);
 var iv=setInterval(function(){frame++;var reveal=Math.floor((frame/dur)*total);var out='';
@@ -368,6 +383,7 @@ var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight'
 document.addEventListener('keydown',function(e){
   var typing=document.activeElement&&document.activeElement.tagName==='INPUT';
   if((e.key==='t'||e.key==='T')&&!typing)toggleTargeting();
+  if(e.key==='Escape')hideBoard();
   if(!typing){if(e.key===konami[kIdx]){kIdx++;if(kIdx===konami.length){kIdx=0;unlock('root');openAdmin();}}else kIdx=0;}
 });
 function openAdmin(){$('admin-overlay').classList.remove('hidden');renderAdmin();}
@@ -392,6 +408,121 @@ function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_s
 function closeAdmin(){$('admin-overlay').classList.add('hidden');
 if(state.access==='granted'||state.adminMode==='everyone')enterHUD();else renderAccess();}
 
+// ---------- HOLO BOARD ----------
+var boardOn=false,boardType='ambient',boardData=null;
+function sizeBoard(){var c=$('board-canvas');if(c.offsetWidth){c.width=c.offsetWidth;c.height=c.offsetHeight;}}
+function toggleBoard(){boardOn?hideBoard():showBoard('ambient',null);}
+function hideBoard(){boardOn=false;$('board-overlay').classList.add('hidden');}
+function showBoard(type,data){
+  boardOn=true;boardType=type;boardData=data;
+  $('board-overlay').classList.remove('hidden');
+  sizeBoard();renderSteps();blip(700);
+}
+function renderSteps(){
+  var el=$('board-steps');var html='';
+  if(boardType==='math'&&boardData){
+    for(var i=0;i<boardData.steps.length;i++){
+      html+='<div class="step">'+(i===0?'PROBLEM » ':'STEP '+(i+1)+' » ')+boardData.steps[i]+'</div>';}
+    html+='<div class="res">RESULT = '+boardData.result+'</div>';
+  }else if(boardType==='stats'){
+    html='<div class="step">CORE LOAD ......... '+D.core.toFixed(1)+'%</div>'+
+      '<div class="step">EXT TEMP .......... '+D.temp.toFixed(1)+'°C</div>'+
+      '<div class="step">HUMIDITY .......... '+Math.round(D.humid)+'%</div>'+
+      '<div class="step">PRESSURE .......... '+Math.round(D.press)+' hPa</div>'+
+      '<div class="step">PACKETS ........... '+$('up-packets').textContent+'</div>';
+  }else if(boardType==='weather'){
+    html='<div class="step">MALIBU POINT DUME — 30°C, FAIR</div>'+
+      '<div class="step">HUMIDITY '+Math.round(D.humid)+'% · WIND 17 ST SSW</div>'+
+      '<div class="step">SUNRISE 05:20 · SUNSET 20:04</div>'+
+      '<div class="step">MOON: WANING CRESCENT</div>';
+  }else{
+    html='<div class="step">HOLO BOARD IDLE — projection surface ready.</div>'+
+      '<div class="step">Try: "what is 8*4+2" · "status" · "weather"</div>'+
+      '<div class="step">Press ESC or ✕ to collapse the board.</div>';
+  }
+  el.innerHTML=html;
+}
+function round4(n){return Math.round(n*10000)/10000}
+function mathSteps(raw){
+  var steps=[];var s=raw.replace(/\s+/g,'').replace(/x/gi,'*');steps.push(s);
+  var guard=0;
+  function reduceMD(str){var m,g=0;
+    while((m=str.match(/(-?\d+(\.\d+)?)([*/%])(\d+(\.\d+)?)/))&&g++<40){
+      var a=parseFloat(m[1]),b=parseFloat(m[4]);
+      var r=m[3]==='*'?a*b:m[3]==='/'?a/b:a%b;r=round4(r);
+      str=str.replace(m[0],''+r);steps.push(str);}
+    return str;}
+  function reduceAS(str){var m,g=0;
+    while((m=str.match(/(-?\d+(\.\d+)?)([+-])(\d+(\.\d+)?)/))&&g++<40){
+      var a=parseFloat(m[1]),b=parseFloat(m[4]);
+      var r=m[3]==='+'?a+b:a-b;r=round4(r);
+      str=str.replace(m[0],''+r);steps.push(str);}
+    return str;}
+  while(s.indexOf('(')>-1&&guard++<20){
+    var pm=s.match(/\([^()]*\)/);if(!pm)break;
+    var inner=pm[0].slice(1,-1);
+    var v=reduceAS(reduceMD(inner));
+    s=s.replace(pm[0],''+v);steps.push(s);}
+  s=reduceAS(reduceMD(s));
+  return{steps:steps,result:s};
+}
+function drawBoard(t){
+  var c=$('board-canvas');if(!c.width)return;
+  var g=c.getContext('2d'),W=c.width,H=c.height;
+  var cyan=getComputedStyle(document.body).getPropertyValue('--cyan').trim()||'#35c4ff';
+  var gold=getComputedStyle(document.body).getPropertyValue('--gold').trim()||'#f2a900';
+  g.clearRect(0,0,W,H);
+  // grid
+  g.strokeStyle='rgba(53,196,255,.08)';g.lineWidth=1;
+  for(var x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();}
+  for(var y=0;y<H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  if(boardType==='ambient'){
+    g.strokeStyle=cyan;g.lineWidth=2;g.beginPath();
+    for(var i=0;i<W;i++){var yy=H/2+Math.sin(i*.02+t*2)*30*Math.sin(t*.7);
+      if(i)g.lineTo(i,yy);else g.moveTo(i,yy);}
+    g.stroke();
+    g.strokeStyle=gold;g.beginPath();g.arc(W/2,H/2,60+Math.sin(t*3)*8,t%6.28,t%6.28+4);g.stroke();
+  }else if(boardType==='stats'){
+    var vals=[D.core,D.temp/50*100,D.humid,(D.press-990)/40*100];
+    var labs=['CORE','TEMP','HUMID','PRESS'];
+    var bw=W/6;
+    for(var b=0;b<4;b++){
+      var hgt=(vals[b]/100)*(H-60);
+      var bx=bw*(b+0.7);
+      g.fillStyle='rgba(53,196,255,.25)';g.fillRect(bx,H-30-hgt,bw*.6,hgt);
+      g.strokeStyle=cyan;g.strokeRect(bx,H-30-hgt,bw*.6,hgt);
+      g.fillStyle=gold;g.font='12px Share Tech Mono';g.textAlign='center';
+      g.fillText(labs[b],bx+bw*.3,H-12);
+      g.fillStyle=cyan;g.fillText(Math.round(vals[b])+(b===0?'%':''),bx+bw*.3,H-38-hgt);
+    }
+  }else if(boardType==='weather'){
+    // humidity gauge
+    g.strokeStyle='rgba(53,196,255,.3)';g.lineWidth=10;
+    g.beginPath();g.arc(W*.28,H*.55,70,Math.PI,0);g.stroke();
+    g.strokeStyle=cyan;g.beginPath();g.arc(W*.28,H*.55,70,Math.PI,Math.PI*(D.humid/100));g.stroke();
+    g.fillStyle=cyan;g.font='20px Orbitron';g.textAlign='center';g.fillText(Math.round(D.humid)+'%',W*.28,H*.5);
+    // sun + temp
+    g.strokeStyle=gold;g.lineWidth=3;
+    g.beginPath();g.arc(W*.68,H*.45,34,0,6.283);g.stroke();
+    for(var r=0;r<8;r++){var an=r*Math.PI/4+t;
+      g.beginPath();g.moveTo(W*.68+Math.cos(an)*44,H*.45+Math.sin(an)*44);
+      g.lineTo(W*.68+Math.cos(an)*56,H*.45+Math.sin(an)*56);g.stroke();}
+    g.fillStyle=gold;g.font='26px Orbitron';g.fillText('30°C',W*.68,H*.75);
+    // wind arrow
+    g.strokeStyle=cyan;g.lineWidth=2;
+    var wa=Math.sin(t*.8)*.4+Math.PI*.75;
+    g.save();g.translate(W*.28,H*.85);g.rotate(wa);
+    g.beginPath();g.moveTo(-20,0);g.lineTo(20,0);g.lineTo(12,-6);g.moveTo(20,0);g.lineTo(12,6);g.stroke();g.restore();
+  }else if(boardType==='math'&&boardData){
+    g.fillStyle=cyan;g.font='bold 44px Orbitron';g.textAlign='center';
+    g.shadowColor=cyan;g.shadowBlur=25;
+    g.fillText(boardData.result,W/2,H/2+10);
+    g.shadowBlur=0;
+    g.strokeStyle='rgba(53,196,255,.4)';g.lineWidth=1;
+    var scan=(t*80)%H;g.beginPath();g.moveTo(0,scan);g.lineTo(W,scan);g.stroke();
+  }
+}
+
 var systemsOn=false,cmdHistory=[],hIdx=-1,cmdCount=parseInt(localStorage.getItem('jarvis_cmds')||'0');
 function startSystems(){
   if(systemsOn)return;systemsOn=true;
@@ -410,7 +541,7 @@ f.appendChild(d);f.scrollTop=f.scrollHeight;var i=0;
 var iv=setInterval(function(){i+=2;d.textContent='> '+t.slice(0,i);f.scrollTop=f.scrollHeight;
 if(i>=t.length){clearInterval(iv);d.textContent='> '+t;}},16);
 if(type==='jarvis')speak(t);}
-function buildChips(){var cmds=['help','status','scan','target','time','joke'];var html='';
+function buildChips(){var cmds=['help','status','scan','target','board','time','joke'];var html='';
 for(var i=0;i<cmds.length;i++){html+='<span class="chip" onclick="processCommand(\''+cmds[i]+'\')">'+cmds[i].toUpperCase()+'</span>';}
 $('chips').innerHTML=html;}
 function handleSend(){processCommand($('cmd-input').value);}
@@ -425,12 +556,14 @@ function processCommand(raw){
   cmdCount++;save('jarvis_cmds',cmdCount);$('cmd-count').textContent=cmdCount;
   if(cmdCount>=10)unlock('vet');
   var c=cmd.toLowerCase();
-  if(c==='help')typeLog('COMMANDS: status, scan, target, clear, settings, theme X, achievements, remember X, recall, math, open chat, mic on/off — or talk.','jarvis');
+  if(c==='help')typeLog('COMMANDS: status, scan, target, board, clear, settings, theme X, achievements, remember X, recall, math like 8*4+2, open chat, mic on/off — or talk.','jarvis');
   else if(c==='clear')$('console-feed').innerHTML='';
   else if(c==='target')toggleTargeting();
   else if(c==='settings')toggleSettings();
-  else if(c==='status')typeLog('Core at '+T.core.toFixed(0)+'%. Thrusters standby. All systems nominal.','jarvis');
-  else if(c==='scan')typeLog('Proximity scan: 2 contacts drifting. Threat NONE.','jarvis');
+  else if(c==='board')toggleBoard();
+  else if(c==='board off')hideBoard();
+  else if(c==='status'){showBoard('stats',null);typeLog('Core at '+D.core.toFixed(0)+'%. Thrusters standby. All systems nominal. Projected to board.','jarvis');}
+  else if(c==='scan'){showBoard('stats',null);typeLog('Proximity scan: 2 contacts drifting. Threat NONE.','jarvis');}
   else if(c==='open chat')location.href='chat.html';
   else if(c==='mic on')micStart();
   else if(c==='mic off')micStop();
@@ -442,8 +575,11 @@ function processCommand(raw){
   else if(c==='recall'||c==='what do you remember'){var m2=JSON.parse(localStorage.getItem('jarvis_memory')||'[]');typeLog(m2.length?('Memory core: '+m2.join(' · ')):'Memory core is empty.','jarvis');}
   else if(/my name is ([a-z0-9]+)/.test(c)){var nm=c.match(/my name is ([a-z0-9]+)/)[1];nm=nm[0].toUpperCase()+nm.slice(1);state.settings.user=nm;save('jarvis_settings',JSON.stringify(state.settings));refreshID();typeLog('Noted. I shall address you as '+nm+'.','jarvis');}
   else if(/i am iron man/.test(c)){overdrive();unlock('over');typeLog('Proof of character accepted. Reactor overdrive engaged.','jarvis');}
-  else{var math=evalMath(c);
-    if(math!==null)typeLog(localBrain('math '+math),'jarvis');
+  else{
+    var expr=c.replace(/(what\s+is|calculate|compute|solve|equals?|=|\?)/g,'').trim();
+    var mv=evalMath(expr);
+    if(mv!==null){var ms=mathSteps(expr);showBoard('math',ms);typeLog(localBrain('math '+ms.result),'jarvis');}
+    else if(/weather|temp|forecast|humid/.test(c)){showBoard('weather',null);typeLog(localBrain(c),'jarvis');}
     else if(state.settings.geminiKey)queryGemini(cmd);
     else typeLog(localBrain(cmd),'jarvis');}
 }
@@ -523,8 +659,8 @@ $('wc-la').textContent=f1.format(n);$('wc-ny').textContent=f2.format(n);$('wc-sk
 var swOn=false,swT=0,swLast=0;
 function swToggle(){if(swOn){swOn=false;}else{swOn=true;swLast=Date.now();}}
 function swReset(){swOn=false;swT=0;$('stopwatch').textContent='00:00';}
-var T={core:98,humid:42,press:1013},D={core:98,humid:42,press:1013};
-function sims(){T.core=95+Math.random()*5;T.humid=38+Math.random()*8;T.press=1008+Math.random()*10;
+var T={core:98,humid:42,press:1013},D={core:98,temp:30,humid:42,press:1013};
+function sims(){T.core=95+Math.random()*5;T.temp=28+Math.random()*4;T.humid=38+Math.random()*8;T.press=1008+Math.random()*10;
 $('up-packets').textContent=Math.floor(Math.random()*9999);}
 function hex(n){var s='';for(var i=0;i<n;i++)s+='0123456789ABCDEF'[Math.random()*16|0];return s}
 function bus(){$('databus').textContent=hex(4)+' '+hex(4)+' '+hex(4)+' '+hex(4);
@@ -545,10 +681,9 @@ function ticker(){
     if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();});
   if(swOn)swT+=Date.now()-swLast,swLast=Date.now();
   var s=Math.floor(swT/1000);$('stopwatch').textContent=('0'+Math.floor(s/60)).slice(-2)+':'+('0'+s%60).slice(-2);
-  D.core+=(T.core-D.core)*.15;D.humid+=(T.humid-D.humid)*.15;D.press+=(T.press-D.press)*.15;
+  D.core+=(T.core-D.core)*.15;D.temp+=(T.temp-D.temp)*.15;D.humid+=(T.humid-D.humid)*.15;D.press+=(T.press-D.press)*.15;
   $('stat-humid').textContent=Math.round(D.humid)+'%';$('stat-press').textContent=Math.round(D.press)+' hPa';
 }
-// hands-free voice (toggle)
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 var rec=SR?new SR():null,recOn=false;
 function micStart(){
@@ -562,7 +697,7 @@ function micStart(){
   rec.onend=function(){if(recOn){try{rec.start()}catch(e){}}};
   rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed')micStop();};
   try{rec.start()}catch(e){}
-  addLog('Voice command ENGAGED — hands-free. Click 🎤 or say nothing to idle.','system');blip(900);
+  addLog('Voice command ENGAGED — hands-free.','system');blip(900);
 }
 function micStop(){
   if(!rec)return;recOn=false;$('mic-btn').classList.remove('listening');
@@ -570,11 +705,12 @@ function micStop(){
   addLog('Voice command disengaged.','system');blip(400);
 }
 $('mic-btn').addEventListener('click',function(){recOn?micStop():micStart();});
-// main loop: reticle + glow + stars
 var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,gx=mx,gy=my,sharpDone=false;
 document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});
 (function loop(){
+  var t=performance.now()/1000;
   drawStars();
+  if(boardOn)drawBoard(t);
   gx+=(mx-gx)*.08;gy+=(my-gy)*.08;
   $('glow').style.left=gx+'px';$('glow').style.top=gy+'px';
   if(state.targeting){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
