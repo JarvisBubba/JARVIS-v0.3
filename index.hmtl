@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. // STARK TERMINAL v0.3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050a14;
+            --panel: rgba(10, 25, 45, 0.85);
+            --cyan: #00f3ff;
+            --blue: #0088ff;
+            --gold: #f2a900;
+            --red: #ff3366;
+            --text: #e0e6ed;
+            --font-main: 'Share Tech Mono', monospace;
+            --font-head: 'Orbitron', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-main);
+            height: 100vh;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* --- UTILITIES --- */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .col { flex-direction: column; }
+        .center { justify-content: center; align-items: center; }
+        .between { justify-content: space-between; }
+        .gap-10 { gap: 10px; }
+        .text-cyan { color: var(--cyan); }
+        .text-gold { color: var(--gold); }
+        .text-red { color: var(--red); }
+
+        /* --- OVERLAYS (Access & Settings) --- */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 10, 20, 0.95);
+            z-index: 1000;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .modal {
+            background: var(--panel);
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+            padding: 40px;
+            width: 90%; max-width: 500px;
+            position: relative;
+        }
+
+        .modal h2 { font-family: var(--font-head); color: var(--cyan); margin-bottom: 20px; letter-spacing: 2px; }
+        
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 12px; color: var(--gold); margin-bottom: 5px; }
+        .input-group input, .input-group select {
+            width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--blue);
+            color: var(--text); padding: 10px; font-family: var(--font-main); font-size: 16px;
+        }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+
+        .btn {
+            background: transparent; border: 1px solid var(--cyan); color: var(--cyan);
+            padding: 12px 24px; font-family: var(--font-head); font-size: 14px;
+            cursor: pointer; letter-spacing: 1px; transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .btn:hover { background: var(--cyan); color: var(--bg); box-shadow: 0 0 15px var(--cyan); }
+        .btn-gold { border-color: var(--gold); color: var(--gold); }
+        .btn-gold:hover { background: var(--gold); color: var(--bg); box-shadow: 0 0 15px var(--gold); }
+        .btn-red { border-color: var(--red); color: var(--red); }
+        .btn-red:hover { background: var(--red); color: var(--bg); }
+
+        .link-btn { background: none; border: none; color: var(--blue); text-decoration: underline; cursor: pointer; font-family: var(--font-main); font-size: 14px; margin-top: 10px;}
+
+        /* --- MAIN HUD --- */
+        #hud { display: flex; flex-direction: column; height: 100vh; padding: 15px; gap: 15px; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--cyan); padding-bottom: 10px;
+        }
+
+        .logo { font-family: var(--font-head); font-size: 24px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+        .status-bar { display: flex; gap: 20px; font-size: 14px; color: var(--gold); }
+        .status-bar .online { color: #00ffcc; }
+        .status-bar .offline { color: var(--red); }
+
+        .hud-grid {
+            flex: 1; display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid rgba(0, 136, 255, 0.3);
+            padding: 15px;
+            display: flex; flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 10px; height: 10px;
+            border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan);
+        }
+        .panel::after {
+            content: ''; position: absolute; bottom: 0; right: 0; width: 10px; height: 10px;
+            border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan);
+        }
+
+        .panel-title {
+            font-family: var(--font-head); font-size: 12px; color: var(--gold);
+            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; margin-bottom: 10px;
+            display: flex; justify-content: space-between;
+        }
+
+        /* Specific Panels */
+        .console-panel { grid-column: 2; grid-row: 1 / 3; border-color: var(--cyan); }
+        #console-feed {
+            flex: 1; background: rgba(0,0,0,0.6); padding: 15px; overflow-y: auto;
+            font-size: 14px; line-height: 1.6; margin-bottom: 15px; border: 1px solid rgba(0,243,255,0.2);
+        }
+        .log-line { margin-bottom: 5px; }
+        .log-user { color: #fff; }
+        .log-jarvis { color: var(--cyan); }
+        .log-error { color: var(--red); }
+        .log-system { color: var(--gold); font-style: italic; }
+
+        .console-input-area { display: flex; gap: 10px; }
+        #cmd-input {
+            flex: 1; background: rgba(0,0,0,0.8); border: 1px solid var(--blue); color: #fff;
+            padding: 12px; font-family: var(--font-main); font-size: 16px;
+        }
+        #cmd-input:focus { outline: none; border-color: var(--cyan); }
+
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .stat-val { color: var(--cyan); font-weight: bold; }
+
+        /* Targeting Mode Overlay */
+        body.targeting-active { background-color: #1a0505; }
+        body.targeting-active .panel { border-color: rgba(255, 51, 102, 0.5); }
+        body.targeting-active .panel::before, body.targeting-active .panel::after { border-color: var(--red); }
+        body.targeting-active .text-cyan { color: var(--red); }
+        body.targeting-active #hud header { border-bottom-color: var(--red); }
+        
+        .target-reticle {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 100px; height: 100px; border: 2px solid var(--red); border-radius: 50%;
+            pointer-events: none; opacity: 0; transition: 0.3s;
+            box-shadow: 0 0 30px var(--red);
+        }
+        body.targeting-active .target-reticle { opacity: 0.6; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+        ::-webkit-scrollbar-thumb { background: var(--blue); }
+        
+        /* Animations */
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        .pulse { animation: pulse 2s infinite; }
+        
+        @keyframes blink { 50% { opacity: 0; } }
+        .blink { animation: blink 1s step-end infinite; }
+
+        .mic-btn {
+            background: transparent; border: 1px solid var(--gold); color: var(--gold);
+            width: 45px; cursor: pointer; font-size: 18px; transition: 0.2s;
+        }
+        .mic-btn:hover { background: var(--gold); color: var(--bg); }
+        .mic-btn.listening { background: var(--red); border-color: var(--red); color: white; animation: pulse 1s infinite; }
+    </style>
+</head>
+<body>
+
+    <!-- TARGETING RETICLE -->
+    <div class="target-reticle"></div>
+
+    <!-- ========================================== -->
+    <!-- ACCESS OVERLAY                             -->
+    <!-- ========================================== -->
+    <div id="access-overlay" class="overlay">
+        <div class="modal" id="access-modal">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SETTINGS OVERLAY                           -->
+    <!-- ========================================== -->
+    <div id="settings-overlay" class="overlay hidden">
+        <div class="modal" style="max-width: 600px;">
+            <h2>⚙ SYSTEM SETTINGS</h2>
+            
+            <div class="input-group">
+                <label>ASSISTANT DESIGNATION</label>
+                <input type="text" id="set-name" value="J.A.R.V.I.S.">
+            </div>
+            <div class="input-group">
+                <label>ADDRESS USER AS</label>
+                <input type="text" id="set-user" value="Sir">
+            </div>
+            <div class="input-group">
+                <label>PERSONALITY MATRIX</label>
+                <select id="set-personality">
+                    <option value="Butler">Butler (Formal)</option>
+                    <option value="Snark">Snark (Sarcastic)</option>
+                    <option value="Pirate">Pirate (Nautical)</option>
+                    <option value="Hype">Hype (Energetic)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>GEMINI UPLINK API KEY (Stored Locally)</label>
+                <input type="password" id="set-gemini" placeholder="Enter API Key...">
+                <small style="color: var(--blue);">Get free key at aistudio.google.com</small>
+            </div>
+
+            <div class="flex gap-10" style="margin-top: 20px;">
+                <button class="btn" onclick="saveSettings()">SAVE & CLOSE</button>
+                <button class="btn btn-red" onclick="toggleSettings()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MAIN HUD                                   -->
+    <!-- ========================================== -->
+    <main id="hud" class="hidden">
+        <header>
+            <div class="logo">J.A.R.V.I.S.</div>
+            <div class="status-bar">
+                <span>⚠ STARK PROTOCOL</span>
+                <span>CORE: <span class="online" id="hud-core-status">ONLINE</span></span>
+                <span>UPLINK: <span class="offline" id="hud-uplink-status">OFFLINE</span></span>
+                <span id="utc-clock" class="text-cyan">--:--:-- UTC</span>
+            </div>
+            <div class="flex gap-10">
+                <button class="btn" id="btn-target" onclick="toggleTargeting()">◎ TARGET</button>
+                <button class="btn btn-gold" onclick="toggleSettings()">⚙ SETTINGS</button>
+            </div>
+        </header>
+
+        <div class="hud-grid">
+            <!-- LEFT COLUMN -->
+            <div class="panel">
+                <div class="panel-title">CORE OUTPUT <span>▮</span></div>
+                <div class="stat-row"><span>CORE LOAD</span><span class="stat-val" id="stat-core">98%</span></div>
+                <div class="stat-row"><span>THRUSTERS</span><span class="stat-val">STBY</span></div>
+                <div class="stat-row"><span>AUX SYSTEMS</span><span class="stat-val text-cyan">OK</span></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">PROXIMITY SCAN <span>▮</span></div>
+                <div class="stat-row"><span>CONTACTS</span><span class="stat-val" id="stat-contacts">2</span></div>
+                <div class="stat-row"><span>THREAT LEVEL</span><span class="stat-val text-cyan" id="stat-threat">NONE</span></div>
+                <div class="stat-row"><span>ARC REACTOR</span><span class="stat-val text-gold">MARK VII</span></div>
+            </div>
+
+            <!-- CENTER COLUMN (CONSOLE) -->
+            <div class="panel console-panel">
+                <div class="panel-title">COMMAND CONSOLE <span class="blink">_</span></div>
+                <div id="console-feed"></div>
+                <div class="console-input-area">
+                    <input type="text" id="cmd-input" placeholder="ENTER COMMAND OR QUERY..." autocomplete="off">
+                    <button class="btn" onclick="processCommand(document.getElementById('cmd-input').value)">SEND</button>
+                    <button class="mic-btn" id="mic-btn" title="Voice Command">🎤</button>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="panel">
+                <div class="panel-title">ENVIRONMENT <span>▮</span></div>
+                <div class="stat-row"><span>EXT TEMP</span><span class="stat-val" id="stat-temp">30°C</span></div>
+                <div class="stat-row"><span>HUMIDITY</span><span class="stat-val" id="stat-humid">42%</span></div>
+                <div class="stat-row"><span>PRESSURE</span><span class="stat-val" id="stat-press">1013 hPa</span></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">UPLINK ARRAY <span>▮</span></div>
+                <div class="stat-row"><span>SAT-7</span><span class="stat-val text-cyan">LINKED</span></div>
+                <div class="stat-row"><span>ENCRYPT</span><span class="stat-val">AES-256</span></div>
+                <div class="stat-row"><span>PACKETS</span><span class="stat-val" id="stat-packets">0</span></div>
+                <div class="stat-row"><span>TGT-MODE</span><span class="stat-val">v2.4</span></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // J.A.R.V.I.S. v0.3 CORE STATE & LOGIC
+        // ==========================================
+
+        const state = {
+            access: localStorage.getItem('jarvis_access') || 'login',
+            adminMode: localStorage.getItem('jarvis_admin_mode') || 'everyone',
+            settings: JSON.parse(localStorage.getItem('jarvis_settings')) || {
+                name: 'J.A.R.V.I.S.', user: 'Sir', personality: 'Butler', geminiKey: ''
+            },
+            targeting: false
+        };
+
+        const $ = id => document.getElementById(id);
+
+        // --- 1. ACCESS GATE SYSTEM ---
+        function renderAccess() {
+            const modal = $('access-modal');
+            const overlay = $('access-overlay');
+            const hud = $('hud');
+
+            if (state.access === 'granted' || state.adminMode === 'everyone') {
+                overlay.classList.add('hidden');
+                hud.classList.remove('hidden');
+                bootSequence();
+                return;
+            }
+
+            overlay.classList.remove('hidden');
+            hud.classList.add('hidden');
+
+            let html = '';
+            if (state.access === 'login') {
+                html = `
+                    <h2>ACCESS TERMINAL</h2>
+                    <div class="input-group"><label>USER ID</label><input type="text" value="TonyStark"></div>
+                    <div class="input-group"><label>PASSKEY</label><input type="password" value="********"></div>
+                    <button class="btn" style="width:100%" onclick="grantAccess()">SIGN IN</button>
+                    <button class="link-btn" onclick="state.access='request'; renderAccess()">Request Access</button>
+                    <hr style="border-color: #333; margin: 20px 0;">
+                    <p style="font-size:12px; color:#666; text-align:center;">Hint: Type the Konami Code (↑↑↓↓←→←→BA) anywhere for Admin Access</p>
+                `;
+            } else if (state.access === 'request') {
+                html = `
+                    <h2>REQUEST ACCESS</h2>
+                    <div class="input-group"><label>FULL NAME</label><input type="text"></div>
+                    <div class="input-group"><label>REASON FOR ENTRY</label><input type="text"></div>
+                    <button class="btn" style="width:100%" onclick="state.access='pending'; renderAccess()">SUBMIT REQUEST</button>
+                    <button class="link-btn" onclick="state.access='login'; renderAccess()">Back</button>
+                `;
+            } else if (state.access === 'pending') {
+                html = `<h2 class="text-gold">PENDING</h2><p>Your request is awaiting admin approval.</p><p style="margin-top:20px; font-size:12px;">(Use Konami Code to open Admin Dashboard and approve yourself)</p>`;
+            }
+
+            modal.innerHTML = html;
+        }
+
+        function grantAccess() {
+            state.access = 'granted';
+            localStorage.setItem('jarvis_access', 'granted');
+            renderAccess();
+        }
+
+        // --- 2. ADMIN DASHBOARD (Hidden Konami Route) ---
+        const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let konamiIndex = 0;
+
+        document.addEventListener('keydown', (e) => {
+            // Targeting Hotkey 'T'
+            if (e.key === 't' || e.key === 'T') {
+                if (document.activeElement.tagName !== 'INPUT') toggleTargeting();
+            }
+
+            // Konami Code
+            if (e.key === konamiCode[konamiIndex]) {
+                konamiIndex++;
+                if (konamiIndex === konamiCode.length) {
+                    openAdminDashboard();
+                    konamiIndex = 0;
+                }
+            } else {
+                konamiIndex = 0;
+            }
+        });
+
+        function openAdminDashboard() {
+            const modal = $('access-modal');
+            const overlay = $('access-overlay');
+            overlay.classList.remove('hidden');
+            $('hud').classList.add('hidden');
+            
+            modal.innerHTML = `
+                <h2 class="text-red">ADMIN DASHBOARD</h2>
+                <div class="panel-title">ACCESS MODE</div>
+                <div class="flex gap-10" style="margin-bottom:20px;">
+                    <button class="btn ${state.adminMode === 'everyone' ? 'btn-gold' : ''}" onclick="setAdminMode('everyone')">EVERYONE ALLOWED</button>
+                    <button class="btn ${state.adminMode === 'restricted' ? 'btn-red' : ''}" onclick="setAdminMode('restricted')">RESTRICTED</button>
+                </div>
+                <div class="panel-title">USER CONTROL</div>
+                <p>Pending Requests: 1</p>
+                <button class="btn" style="width:100%; margin-top:10px;" onclick="approveAll()">APPROVE ALL & ENTER</button>
+                <button class="link-btn" onclick="renderAccess()">Close Dashboard</button>
+            `;
+        }
+
+        function setAdminMode(mode) {
+            state.adminMode = mode;
+            localStorage.setItem('jarvis_admin_mode', mode);
+            openAdminDashboard(); // Refresh UI
+        }
+
+        function approveAll() {
+            state.access = 'granted';
+            localStorage.setItem('jarvis_access', 'granted');
+            renderAccess();
+        }
+
+        // --- 3. HUD & CONSOLE LOGIC ---
+        function bootSequence() {
+            addLog("System initialized. Awaiting input...", 'system');
+            addLog(`Welcome back, ${state.settings.user}. ${state.settings.name} online.`, 'jarvis');
+            startClock();
+            startSimulations();
+        }
+
+        function addLog(text, type = 'info') {
+            const feed = $('console-feed');
+            const line = document.createElement('div');
+            line.className = `log-line log-${type}`;
+            line.textContent = `> ${text}`;
+            feed.appendChild(line);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        $('cmd-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processCommand(e.target.value);
+        });
+
+        async function processCommand(cmd) {
+            if (!cmd) return;
+            addLog(`USER: ${cmd}`, 'user');
+            $('cmd-input').value = '';
+
+            const lower = cmd.toLowerCase();
+            if (lower === 'help') {
+                addLog("COMMANDS: status, scan, uplink, target, clear, settings", 'jarvis');
+            } else if (lower === 'clear') {
+                $('console-feed').innerHTML = '';
+            } else if (lower === 'target') {
+                toggleTargeting();
+            } else if (lower === 'settings') {
+                toggleSettings();
+            } else {
+                // Send to Gemini Uplink
+                await queryGemini(cmd);
+            }
+        }
+
+        async function queryGemini(prompt) {
+            if (!state.settings.geminiKey) {
+                addLog("UPLINK FAILED: No API Key configured in Settings.", 'error');
+                return;
+            }
+
+            addLog("Routing query to Gemini Uplink...", 'system');
+            $('hud-uplink-status').textContent = 'CONNECTING...';
+            $('hud-uplink-status').className = 'text-gold';
+
+            const systemPrompt = `You are ${state.settings.name}, an advanced AI. Your personality is ${state.settings.personality}. Address the user as "${state.settings.user}". Keep responses concise, under 2 sentences, formatted for a HUD terminal.`;
+            
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.settings.geminiKey}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: systemPrompt + "\n\nUser Query: " + prompt }] }]
+                    })
+                });
+                const data = await res.json();
+                const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+                addLog(reply, 'jarvis');
+                
+                $('hud-uplink-status').textContent = 'ONLINE';
+                $('hud-uplink-status').className = 'online';
+            } catch (err) {
+                addLog("UPLINK ERROR: " + err.message, 'error');
+                $('hud-uplink-status').textContent = 'OFFLINE';
+                $('hud-uplink-status').className = 'offline';
+            }
+        }
+
+        // --- 4. UI TOGGLES & SIMULATIONS ---
+        function toggleTargeting() {
+            state.targeting = !state.targeting;
+            document.body.classList.toggle('targeting-active', state.targeting);
+            addLog(state.targeting ? "Targeting suite engaged. Press [T] to disengage." : "Targeting disengaged.", 'system');
+        }
+
+        function toggleSettings() {
+            const overlay = $('settings-overlay');
+            overlay.classList.toggle('hidden');
+            if (!overlay.classList.contains('hidden')) {
+                $('set-name').value = state.settings.name;
+                $('set-user').value = state.settings.user;
+                $('set-personality').value = state.settings.personality;
+                $('set-gemini').value = state.settings.geminiKey;
+            }
+        }
+
+        function saveSettings() {
+            state.settings.name = $('set-name').value;
+            state.settings.user = $('set-user').value;
+            state.settings.personality = $('set-personality').value;
+            state.settings.geminiKey = $('set-gemini').value;
+            localStorage.setItem('jarvis_settings', JSON.stringify(state.settings));
+            toggleSettings();
+            addLog("Settings matrix updated. Rebooting personality drivers...", 'system');
+        }
+
+        function startClock() {
+            setInterval(() => {
+                const now = new Date();
+                $('utc-clock').textContent = now.toISOString().substr(11, 8) + ' UTC';
+            }, 1000);
+        }
+
+        function startSimulations() {
+            setInterval(() => {
+                $('stat-core').textContent = (95 + Math.random() * 5).toFixed(1) + '%';
+                $('stat-temp').textContent = (28 + Math.random() * 4).toFixed(1) + '°C';
+                $('stat-packets').textContent = Math.floor(Math.random() * 9999);
+            }, 2000);
+        }
+
+        // --- 5. MIC SETUP ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            const micBtn = $('mic-btn');
+            micBtn.addEventListener('click', () => {
+                recognition.start();
+                micBtn.classList.add('listening');
+            });
+            recognition.onresult = (e) => {
+                const transcript = e.results[0][0].transcript;
+                $('cmd-input').value = transcript;
+                processCommand(transcript);
+                micBtn.classList.remove('listening');
+            };
+            recognition.onerror = () => micBtn.classList.remove('listening');
+        } else {
+            $('mic-btn').style.display = 'none';
+        }
+
+        // --- INIT ---
+        renderAccess();
+
+    </script>
+</body>
+</html>
