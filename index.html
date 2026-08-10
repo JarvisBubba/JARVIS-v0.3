@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>J.A.R.V.I.S. // STARK TERMINAL v2.0</title>
+<title>J.A.R.V.I.S. // STARK TERMINAL v2.1</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%2335c4ff' stroke-width='8'/><circle cx='50' cy='50' r='15' fill='%2335c4ff'/></svg>">
 <meta property="og:title" content="J.A.R.V.I.S. // Stark Terminal">
 <meta property="og:description" content="A living Stark HUD in your browser. Voice commands, AI uplink, global comms.">
@@ -25,6 +25,9 @@ body.targeting-active{--cyan:#ff3366;--blue:#b71c1c;--gold:#ff9db0;--bg:#150409;
 .hidden{display:none!important}
 .flex{display:flex}.gap{gap:8px}
 .text-cyan{color:var(--cyan)}.text-gold{color:var(--gold)}.text-red{color:var(--red)}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+#glow{position:fixed;width:320px;height:320px;border-radius:50%;pointer-events:none;z-index:1;
+background:radial-gradient(circle,rgba(53,196,255,.10),transparent 60%);transform:translate(-50%,-50%)}
 #scanlines{position:fixed;inset:0;pointer-events:none;z-index:70;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px)}
 #scanlines::after{content:'';position:absolute;left:0;right:0;height:160px;top:-25%;background:linear-gradient(180deg,transparent,rgba(53,196,255,.05),transparent);animation:sweep 9s linear infinite}
 @keyframes sweep{to{top:125%}}
@@ -59,18 +62,23 @@ body.targeting-active{--cyan:#ff3366;--blue:#b71c1c;--gold:#ff9db0;--bg:#150409;
 .btn-red{border-color:var(--red);color:var(--red)}
 .btn-red:hover{background:var(--red);color:#fff}
 .link-btn{background:none;border:none;color:var(--blue);text-decoration:underline;cursor:pointer;font-family:var(--font);font-size:13px;margin-top:8px}
-/* HUD DENSE GRID */
-#hud{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;padding:10px;gap:8px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--cyan);padding-bottom:8px}
-.logo{font-family:var(--head);font-size:20px;color:var(--cyan);text-shadow:0 0 16px var(--cyan);animation:holo 4s infinite}
-@keyframes holo{0%,91%,94%,97%,100%{opacity:1}92%{opacity:.45}95%{opacity:.7}}
+#hud{position:relative;z-index:2;display:flex;flex-direction:column;height:100vh;padding:10px;gap:8px}
+#hud.on{animation:powerOn .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes powerOn{0%{opacity:0;filter:brightness(4) saturate(0);transform:scale(1.05)}55%{filter:brightness(1.7)}100%{opacity:1;filter:none;transform:none}}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--cyan);padding-bottom:8px;position:relative}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px;
+background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:hflow 4s linear infinite}
+@keyframes hflow{0%{background-position:-60% 0}100%{background-position:160% 0}}
+.logo{font-family:var(--head);font-size:20px;color:var(--cyan);animation:glitch 5s infinite}
+@keyframes glitch{0%,86%,100%{text-shadow:0 0 16px var(--cyan)}88%{text-shadow:-2px 0 var(--red),2px 0 var(--cyan),0 0 16px var(--cyan)}92%{text-shadow:2px 0 var(--red),-2px 0 var(--cyan),0 0 16px var(--cyan)}96%{text-shadow:0 0 16px var(--cyan)}}
 .status-bar{display:flex;gap:14px;font-size:12px;color:var(--gold);flex-wrap:wrap;align-items:center}
 .idcard{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--cyan);padding:6px 12px;box-shadow:0 0 16px rgba(53,196,255,.2)}
 .idcard .av{width:34px;height:34px;border-radius:50%;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:var(--head);color:var(--cyan);font-size:13px;background:rgba(53,196,255,.1)}
 .idcard .nm{font-size:12px;line-height:1.5}
 .idcard .nm b{color:var(--cyan)}
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.panel{background:var(--panel);border:1px solid rgba(25,118,210,.4);padding:10px;position:relative;display:flex;flex-direction:column;overflow:hidden;transition:border-color .5s;animation:panelIn .6s ease backwards}
+.panel{background:var(--panel);border:1px solid rgba(25,118,210,.4);padding:10px;position:relative;display:flex;flex-direction:column;overflow:hidden;transition:border-color .5s,transform .2s,box-shadow .3s;animation:panelIn .6s ease backwards}
+.panel:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(53,196,255,.15)}
 @keyframes panelIn{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 .panel::before,.panel::after{content:'';position:absolute;width:9px;height:9px}
 .panel::before{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
@@ -84,10 +92,13 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 .hexdump{font-size:9px;color:var(--blue);line-height:1.5;letter-spacing:1px;overflow:hidden;opacity:.85}
 .main-grid{flex:1;display:grid;grid-template-columns:290px 1fr 320px;gap:8px;min-height:0}
 .col{display:flex;flex-direction:column;gap:8px;min-height:0}
-/* REACTOR CENTER */
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 .reactor-big{position:relative;width:min(48vh,460px);aspect-ratio:1}
 .rb{position:absolute;border-radius:50%}
+.rb0{inset:-3%;background:repeating-conic-gradient(rgba(53,196,255,.8) 0deg .8deg,transparent .8deg 6deg);
+-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%,#000 66%,transparent 67%);
+mask:radial-gradient(circle,transparent 60%,#000 61%,#000 66%,transparent 67%);
+animation:spin 90s linear infinite;opacity:.55}
 .rb1{inset:0;border:2px dashed rgba(53,196,255,.5);animation:spin 40s linear infinite}
 .rb2{inset:5%;border:1px solid rgba(53,196,255,.35);border-top:3px solid var(--cyan);animation:spin 8s linear infinite}
 .rb3{inset:11%;border:2px dotted rgba(53,196,255,.4);animation:spin 24s linear infinite reverse}
@@ -101,8 +112,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 .core-tri::after{content:'';position:absolute;inset:18%;clip-path:polygon(50% 10%,90% 84%,10% 84%);background:var(--bg)}
 body.overdrive .rb2,body.overdrive .rb4{animation-duration:1s}
 body.overdrive .core-tri{filter:drop-shadow(0 0 60px var(--gold))}
-.stark-banner{font-family:var(--head);font-size:clamp(14px,2.4vw,26px);letter-spacing:6px;color:var(--cyan);text-shadow:0 0 20px var(--cyan);border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);padding:6px 40px;transform:skewX(-8deg);animation:holo 6s infinite}
-/* console */
+.stark-banner{font-family:var(--head);font-size:clamp(14px,2.4vw,26px);letter-spacing:6px;color:var(--cyan);text-shadow:0 0 20px var(--cyan);border-top:1px solid var(--cyan);border-bottom:1px solid var(--cyan);padding:6px 40px;transform:skewX(-8deg);animation:glitch 7s infinite}
+.console-panel{border:1px solid transparent;
+background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(90deg,var(--cyan),var(--blue) 14px,var(--cyan) 28px) border-box;
+background-size:auto,300% 100%;animation:panelIn .6s ease backwards,borderFlow 5s linear infinite}
+@keyframes borderFlow{from{background-position:0 0,0 0}to{background-position:0 0,300% 0}}
 #console-feed{flex:1;background:rgba(0,0,0,.6);padding:10px;overflow-y:auto;font-size:12px;line-height:1.6;margin-bottom:6px;border:1px solid rgba(53,196,255,.2);min-height:80px}
 .log-line{margin-bottom:4px;animation:slideIn .25s ease}
 #console-feed .log-line:last-child::after{content:' ▌';color:var(--cyan);animation:blink 1s step-end infinite}
@@ -114,7 +128,8 @@ body.overdrive .core-tri{filter:drop-shadow(0 0 60px var(--gold))}
 #cmd-input{flex:1;background:rgba(0,0,0,.8);border:1px solid var(--blue);color:#fff;padding:9px;font-family:var(--font);font-size:13px;min-width:0}
 #cmd-input:focus{outline:none;border-color:var(--cyan)}
 .mic-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);width:38px;cursor:pointer;transition:.2s}
-.mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1s infinite}
+.mic-btn:hover{background:var(--gold);color:var(--bg)}
+.mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1s infinite;box-shadow:0 0 14px var(--red)}
 .bigclock{font-family:var(--head);font-size:30px;color:var(--cyan);text-shadow:0 0 14px var(--cyan);letter-spacing:2px}
 .classified{color:var(--red);font-size:10px;line-height:1.8;letter-spacing:1px}
 .target-reticle{position:fixed;top:-60px;left:-60px;width:120px;height:120px;border:2px solid var(--red);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s;z-index:50;box-shadow:0 0 30px var(--red)}
@@ -132,6 +147,8 @@ body.targeting-active .target-reticle{opacity:.85}
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
+<div id="glow"></div>
 <div id="scanlines"></div>
 <div id="toasts"></div>
 <div id="boot-overlay" class="hidden"><div id="boot-lines"></div><div id="boot-bar"><i id="boot-fill"></i></div><div class="skip">CLICK TO SKIP</div></div>
@@ -147,16 +164,17 @@ body.targeting-active .target-reticle{opacity:.85}
       <select id="set-personality"><option>Butler</option><option>Snark</option><option>Pirate</option><option>Hype</option></select></div>
     <div class="input-group"><label>HUD THEME</label>
       <select id="set-theme"><option value="mark7">Mark VII (Cyan)</option><option value="warmachine">War Machine (Steel)</option><option value="hulkbuster">Hulkbuster (Gold)</option><option value="stealth">Stealth (Crimson)</option></select></div>
-    <div class="flex gap" style="margin-bottom:14px">
+    <div class="flex gap" style="margin-bottom:14px;flex-wrap:wrap">
       <label class="check"><input type="checkbox" id="set-voice"> VOICE REPLIES</label>
       <label class="check"><input type="checkbox" id="set-sounds" checked> SOUNDS</label>
+      <label class="check"><input type="checkbox" id="set-voicecmd"> HANDS-FREE VOICE CMD</label>
     </div>
     <div class="input-group"><label>GEMINI UPLINK API KEY — OPTIONAL</label>
       <input type="password" id="set-gemini" placeholder="Leave blank for LOCAL mode...">
       <small style="color:var(--blue)">Free key at aistudio.google.com · stored locally</small></div>
     <div id="gem-test-result" style="font-size:12px;margin-bottom:10px"></div>
     <div class="classified" style="border:1px dashed var(--red);padding:8px;margin-bottom:12px">
-      v0.3 BETA — CLASSIFIED<br>▓▓▓▓▓ uplink protocol · Project U▓▓▓▓<br>Neural ▓▓▓ sync · ▓▓-grade encryption</div>
+      v0.3 BETA — CLASSIFIED<br>▓▓▓▓ uplink protocol · Project U▓▓▓<br>Neural ▓▓▓ sync · ▓▓-grade encryption</div>
     <div class="flex gap">
       <button class="btn" onclick="saveSettings()">SAVE</button>
       <button class="btn btn-gold" onclick="testGemini()">TEST</button>
@@ -195,14 +213,14 @@ body.targeting-active .target-reticle{opacity:.85}
 
   <div class="main-grid">
     <div class="col">
-      <div class="panel" style="flex:1">
+      <div class="panel console-panel" style="flex:1">
         <div class="panel-title">COMMAND CONSOLE <span class="blink">_</span></div>
         <div id="console-feed"></div>
         <div id="chips"></div>
         <div class="console-input-area">
           <input id="cmd-input" placeholder="COMMAND / QUERY (↑↓ history)" autocomplete="off">
           <button class="btn" onclick="handleSend()">SEND</button>
-          <button class="mic-btn" id="mic-btn">🎤</button>
+          <button class="mic-btn" id="mic-btn" title="Toggle hands-free voice">🎤</button>
         </div>
       </div>
       <div class="panel"><div class="panel-title">PROXIMITY</div>
@@ -214,7 +232,7 @@ body.targeting-active .target-reticle{opacity:.85}
 
     <div class="stage">
       <div class="reactor-big">
-        <div class="rb rb1"></div><div class="rb rb2"></div><div class="rb rb3"></div><div class="rb rb4"></div><div class="rb rb5"></div>
+        <div class="rb rb0"></div><div class="rb rb1"></div><div class="rb rb2"></div><div class="rb rb3"></div><div class="rb rb4"></div><div class="rb rb5"></div>
         <div class="orb"></div><div class="orb o2"></div>
         <div class="core-tri"></div>
       </div>
@@ -259,38 +277,30 @@ body.targeting-active .target-reticle{opacity:.85}
 </main>
 
 <script>
-// ============ J.A.R.V.I.S. v2.0 MARK VII DENSE ============
+// ============ J.A.R.V.I.S. v2.1 ============
 var $=function(id){return document.getElementById(id)};
 var state={
   access:localStorage.getItem('jarvis_access')||'login',
   adminMode:localStorage.getItem('jarvis_admin_mode')||'everyone',
-  settings:JSON.parse(localStorage.getItem('jarvis_settings'))||{name:'J.A.R.V.I.S.',user:'Sir',personality:'Butler',theme:'mark7',geminiKey:'',voice:false,sounds:true},
+  settings:JSON.parse(localStorage.getItem('jarvis_settings'))||{name:'J.A.R.V.I.S.',user:'Sir',personality:'Butler',theme:'mark7',geminiKey:'',voice:false,sounds:true,voicecmd:false},
   targeting:false
 };
 function save(k,v){localStorage.setItem(k,v)}
 document.body.dataset.theme=state.settings.theme;
 if(!localStorage.getItem('jarvis_enlist'))save('jarvis_enlist',new Date().toISOString().slice(0,10));
 
-// achievements
 var ACH={boot:'System Online',root:'Root Access',over:'Overdrive',sharp:'Sharpshooter',vet:'Veteran Operator',eng:'Engineer',contact:'First Contact'};
 var unlocked=JSON.parse(localStorage.getItem('jarvis_ach')||'{}');
-function unlock(id){
-  if(unlocked[id])return;unlocked[id]=1;save('jarvis_ach',JSON.stringify(unlocked));
-  var t=document.createElement('div');t.className='toast';t.textContent='🏆 '+ACH[id]+' unlocked';
-  $('toasts').appendChild(t);setTimeout(function(){t.remove()},3800);
-  blip(1000);refreshID();
-}
+function unlock(id){if(unlocked[id])return;unlocked[id]=1;save('jarvis_ach',JSON.stringify(unlocked));
+var t=document.createElement('div');t.className='toast';t.textContent='🏆 '+ACH[id]+' unlocked';
+$('toasts').appendChild(t);setTimeout(function(){t.remove()},3800);blip(1000);refreshID();}
 if(localStorage.getItem('jarvis_ach_chat'))unlock('contact');
-function refreshID(){
-  var n=Object.keys(unlocked).length;
-  $('ach-count').textContent=n+'/7';
-  $('id-clearance').textContent=Math.min(1+n,10);
-  $('id-user').textContent=state.settings.user;
-  $('id-avatar').textContent=(state.settings.user||'--').slice(0,2).toUpperCase();
-  $('id-since').textContent='ENLISTED '+localStorage.getItem('jarvis_enlist');
-}
+function refreshID(){var n=Object.keys(unlocked).length;
+$('ach-count').textContent=n+'/7';$('id-clearance').textContent=Math.min(1+n,10);
+$('id-user').textContent=state.settings.user;
+$('id-avatar').textContent=(state.settings.user||'--').slice(0,2).toUpperCase();
+$('id-since').textContent='ENLISTED '+localStorage.getItem('jarvis_enlist');}
 
-// audio
 var audioCtx=null;
 function ensureAudio(){if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
 document.addEventListener('click',ensureAudio,{once:true});document.addEventListener('keydown',ensureAudio,{once:true});
@@ -300,7 +310,24 @@ g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.12);o.connect(g)
 function speak(t){if(!state.settings.voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();
 var u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.pitch=.9;speechSynthesis.speak(u);}
 
-// boot
+// constellation field
+var cv=$('stars'),g2=cv.getContext('2d'),pts=[];
+function sizeCv(){cv.width=innerWidth;cv.height=innerHeight;}
+addEventListener('resize',sizeCv);sizeCv();
+for(var pi=0;pi<60;pi++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,z:Math.random()*1.4+.3,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2});
+function drawStars(){
+  g2.clearRect(0,0,cv.width,cv.height);
+  var col=state.targeting?'255,51,102':'53,196,255';
+  for(var i=0;i<pts.length;i++){var p=pts[i];p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<0)p.y=cv.height;if(p.y>cv.height)p.y=0;}
+  for(var a=0;a<pts.length;a++)for(var b=a+1;b<pts.length;b++){
+    var dx=pts[a].x-pts[b].x,dy=pts[a].y-pts[b].y,d2=dx*dx+dy*dy;
+    if(d2<10000){g2.strokeStyle='rgba('+col+','+(0.18*(1-d2/10000))+')';g2.lineWidth=.6;
+      g2.beginPath();g2.moveTo(pts[a].x,pts[a].y);g2.lineTo(pts[b].x,pts[b].y);g2.stroke();}}
+  for(var k=0;k<pts.length;k++){g2.fillStyle='rgba('+col+',.5)';
+    g2.beginPath();g2.arc(pts[k].x,pts[k].y,pts[k].z,0,6.283);g2.fill();}
+}
+
 var bootDone=false,bootTimer=null;
 var BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK','> Loading personality matrix......... OK','> Arc reactor coupling............... 98%','> Establishing SAT-7 uplink.......... LINKED','> Arming HUD optics.................. DONE','> Welcome, '+state.settings.user+'.'];
 var GLYPHS='!<>-_\\/[]{}=+*^?#01';
@@ -316,8 +343,8 @@ function finishBoot(){if(bootDone)return;bootDone=true;clearInterval(bootTimer);
 $('boot-overlay').classList.add('hidden');unlock('boot');startSystems();}
 $('boot-overlay').addEventListener('click',finishBoot);
 
-// access
-function enterHUD(){$('access-overlay').classList.add('hidden');$('hud').classList.remove('hidden');
+function enterHUD(){$('access-overlay').classList.add('hidden');
+var h=$('hud');h.classList.remove('hidden');h.classList.add('on');
 if(bootDone)startSystems();else runBoot();}
 function renderAccess(){
   if(state.access==='granted'||state.adminMode==='everyone')return enterHUD();
@@ -337,7 +364,6 @@ function submitRequest(){var reqs=JSON.parse(localStorage.getItem('jarvis_reques
 reqs.push({id:Date.now(),name:($('req-name')?$('req-name').value||'Unknown':'Unknown'),reason:($('req-reason')?$('req-reason').value||'-':'-'),time:new Date().toTimeString().slice(0,5),status:'pending'});
 save('jarvis_requests',JSON.stringify(reqs));state.access='pending';save('jarvis_access','pending');renderAccess();}
 
-// admin
 var konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];var kIdx=0;
 document.addEventListener('keydown',function(e){
   var typing=document.activeElement&&document.activeElement.tagName==='INPUT';
@@ -362,11 +388,10 @@ if(ok){state.access='granted';save('jarvis_access','granted');}
 else if(state.access==='pending'){state.access='denied';save('jarvis_access','denied');}
 renderAdmin();}
 function revoke(){state.access='login';save('jarvis_access','login');closeAdmin();renderAccess();}
-function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_settings','jarvis_memory','jarvis_ach','jarvis_enlist'].forEach(function(k){localStorage.removeItem(k)});location.reload();}
+function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_settings','jarvis_memory','jarvis_ach','jarvis_enlist','jarvis_cmds'].forEach(function(k){localStorage.removeItem(k)});location.reload();}
 function closeAdmin(){$('admin-overlay').classList.add('hidden');
 if(state.access==='granted'||state.adminMode==='everyone')enterHUD();else renderAccess();}
 
-// console
 var systemsOn=false,cmdHistory=[],hIdx=-1,cmdCount=parseInt(localStorage.getItem('jarvis_cmds')||'0');
 function startSystems(){
   if(systemsOn)return;systemsOn=true;
@@ -375,6 +400,7 @@ function startSystems(){
   addLog(state.settings.geminiKey?'Gemini uplink READY.':'LOCAL mode — API key optional (SETTINGS).','system');
   updateUplink();tickClock();buildChips();refreshID();
   $('cmd-count').textContent=cmdCount;
+  if(state.settings.voicecmd)setTimeout(function(){micStart()},800);
   setInterval(tickClock,1000);setInterval(sims,2000);setInterval(bus,300);setInterval(cipher,1600);setInterval(ticker,800);
 }
 function addLog(t,type){type=type||'info';var f=$('console-feed');var d=document.createElement('div');
@@ -399,13 +425,15 @@ function processCommand(raw){
   cmdCount++;save('jarvis_cmds',cmdCount);$('cmd-count').textContent=cmdCount;
   if(cmdCount>=10)unlock('vet');
   var c=cmd.toLowerCase();
-  if(c==='help')typeLog('COMMANDS: status, scan, target, clear, settings, theme X, achievements, remember X, recall, math, open chat — or talk.','jarvis');
+  if(c==='help')typeLog('COMMANDS: status, scan, target, clear, settings, theme X, achievements, remember X, recall, math, open chat, mic on/off — or talk.','jarvis');
   else if(c==='clear')$('console-feed').innerHTML='';
   else if(c==='target')toggleTargeting();
   else if(c==='settings')toggleSettings();
   else if(c==='status')typeLog('Core at '+T.core.toFixed(0)+'%. Thrusters standby. All systems nominal.','jarvis');
   else if(c==='scan')typeLog('Proximity scan: 2 contacts drifting. Threat NONE.','jarvis');
   else if(c==='open chat')location.href='chat.html';
+  else if(c==='mic on')micStart();
+  else if(c==='mic off')micStop();
   else if(c==='achievements'){var s=[];for(var k in ACH){s.push((unlocked[k]?'[✓] ':'[ ] ')+ACH[k]);}typeLog(s.join(' · '),'jarvis');}
   else if(/^theme (mark7|warmachine|hulkbuster|stealth)$/.test(c)){setTheme(c.split(' ')[1]);typeLog('Theme matrix applied.','jarvis');}
   else if(c==='voice on'){state.settings.voice=true;save('jarvis_settings',JSON.stringify(state.settings));typeLog('Voice replies enabled.','jarvis');}
@@ -441,7 +469,6 @@ typeLog(t,'jarvis');up.textContent='ONLINE';})
 .catch(function(e){addLog('UPLINK ERROR: '+e.message,'error');up.textContent='LOCAL';});}
 function updateUplink(){$('hud-uplink').textContent=state.settings.geminiKey?'READY':'LOCAL';}
 
-// local brain
 function localBrain(prompt){
   var P=state.settings.personality,U=state.settings.user,N=state.settings.name,q=prompt.toLowerCase();
   function has(re){return re.test(q)}
@@ -458,11 +485,11 @@ function localBrain(prompt){
   return{Butler:'My offline cortex is limited, '+U+'. A Gemini key in Settings grants full cognition.',Snark:'Without an API key I\'m a fancy calculator. Settings, key, smart me.',Pirate:'Me offline brains be limited, cap\'n! Hook up a Gemini key!',Hype:'OFFLINE MODE!!! ADD A GEMINI KEY AND I\'LL BE UNSTOPPABLE!!!'}[P];
 }
 
-// settings
 function toggleSettings(){var o=$('settings-overlay');o.classList.toggle('hidden');
 if(!o.classList.contains('hidden')){$('set-name').value=state.settings.name;$('set-user').value=state.settings.user;
 $('set-personality').value=state.settings.personality;$('set-theme').value=state.settings.theme;
 $('set-voice').checked=!!state.settings.voice;$('set-sounds').checked=state.settings.sounds!==false;
+$('set-voicecmd').checked=!!state.settings.voicecmd;
 $('set-gemini').value=state.settings.geminiKey;$('gem-test-result').textContent='';}}
 function toggleKeyVis(){var i=$('set-gemini');i.type=i.type==='password'?'text':'password';$('btn-show-key').textContent=i.type==='password'?'SHOW':'HIDE';}
 function testGemini(){var key=$('set-gemini').value.trim(),out=$('gem-test-result');
@@ -471,12 +498,15 @@ out.textContent='… TESTING';out.className='text-gold';
 fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'ping'}]}]})})
 .then(function(r){out.textContent=r.ok?'✓ UPLINK OK — GEMINI RESPONDING':'✗ FAILED: HTTP '+r.status;out.className=r.ok?'text-cyan':'text-red';blip(r.ok?900:200);})
 .catch(function(e){out.textContent='✗ ERROR: '+e.message;out.className='text-red';});}
-function saveSettings(){state.settings={name:$('set-name').value,user:$('set-user').value,personality:$('set-personality').value,theme:$('set-theme').value,voice:$('set-voice').checked,sounds:$('set-sounds').checked,geminiKey:$('set-gemini').value};
-save('jarvis_settings',JSON.stringify(state.settings));
-document.body.dataset.theme=state.settings.theme;unlock('eng');
-updateUplink();toggleSettings();refreshID();addLog('Settings matrix updated.','system');blip(760);}
+function saveSettings(){
+  var wasCmd=!!state.settings.voicecmd;
+  state.settings={name:$('set-name').value,user:$('set-user').value,personality:$('set-personality').value,theme:$('set-theme').value,voice:$('set-voice').checked,sounds:$('set-sounds').checked,voicecmd:$('set-voicecmd').checked,geminiKey:$('set-gemini').value};
+  save('jarvis_settings',JSON.stringify(state.settings));
+  document.body.dataset.theme=state.settings.theme;unlock('eng');
+  if(state.settings.voicecmd&&!wasCmd)micStart();
+  if(!state.settings.voicecmd&&wasCmd)micStop();
+  updateUplink();toggleSettings();refreshID();addLog('Settings matrix updated.','system');blip(760);}
 
-// HUD life
 function toggleTargeting(){state.targeting=!state.targeting;
 document.body.classList.toggle('targeting-active',state.targeting);
 addLog(state.targeting?'Targeting suite engaged. [T] to disengage.':'Targeting disengaged.','system');
@@ -502,7 +532,6 @@ $('databus2').textContent=hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '
 function cipher(){var f=$('cipher-feed');var d=document.createElement('div');
 d.textContent='AES256 ▸ '+hex(8)+'…'+hex(4);f.appendChild(d);
 while(f.children.length>5)f.removeChild(f.firstChild);}
-// bars + sparks
 var barEls=document.querySelectorAll('[data-bars]');
 barEls.forEach(function(b){for(var i=0;i<14;i++)b.appendChild(document.createElement('i'));});
 var sparks=[];document.querySelectorAll('[data-spark]').forEach(function(c){
@@ -519,10 +548,35 @@ function ticker(){
   D.core+=(T.core-D.core)*.15;D.humid+=(T.humid-D.humid)*.15;D.press+=(T.press-D.press)*.15;
   $('stat-humid').textContent=Math.round(D.humid)+'%';$('stat-press').textContent=Math.round(D.press)+' hPa';
 }
-// reticle
-var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,sharpDone=false;
+// hands-free voice (toggle)
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var rec=SR?new SR():null,recOn=false;
+function micStart(){
+  if(!rec||recOn)return;recOn=true;$('mic-btn').classList.add('listening');
+  rec.continuous=true;rec.interimResults=true;rec.lang='en-US';
+  rec.onresult=function(e){var fin='',int='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else int+=e.results[i][0].transcript;}
+    if(int)$('cmd-input').value=int;
+    if(fin.trim())processCommand(fin.trim());};
+  rec.onend=function(){if(recOn){try{rec.start()}catch(e){}}};
+  rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed')micStop();};
+  try{rec.start()}catch(e){}
+  addLog('Voice command ENGAGED — hands-free. Click 🎤 or say nothing to idle.','system');blip(900);
+}
+function micStop(){
+  if(!rec)return;recOn=false;$('mic-btn').classList.remove('listening');
+  rec.onend=null;try{rec.stop()}catch(e){}
+  addLog('Voice command disengaged.','system');blip(400);
+}
+$('mic-btn').addEventListener('click',function(){recOn?micStop():micStart();});
+// main loop: reticle + glow + stars
+var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,gx=mx,gy=my,sharpDone=false;
 document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});
 (function loop(){
+  drawStars();
+  gx+=(mx-gx)*.08;gy+=(my-gy)*.08;
+  $('glow').style.left=gx+'px';$('glow').style.top=gy+'px';
   if(state.targeting){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;
     $('reticle').style.transform='translate('+rx+'px,'+ry+'px)';
     var d=Math.hypot(rx-innerWidth/2,ry-innerHeight/2);
@@ -533,14 +587,6 @@ document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;});
     if(d<90&&!sharpDone){sharpDone=true;unlock('sharp');}}
   requestAnimationFrame(loop);
 })();
-// mic
-var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){var rec=new SR(),mb=$('mic-btn');
-mb.addEventListener('click',function(){rec.start();mb.classList.add('listening');});
-rec.onresult=function(e){var t=e.results[0][0].transcript;$('cmd-input').value=t;processCommand(t);mb.classList.remove('listening');};
-rec.onerror=function(){mb.classList.remove('listening');};
-}else{$('mic-btn').style.display='none';}
-// PWA
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 renderAccess();
 </script>
