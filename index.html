@@ -1,679 +1,538 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. // STARK TERMINAL v0.3</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #050a14;
-            --panel: rgba(10, 25, 45, 0.85);
-            --cyan: #00f3ff;
-            --blue: #0088ff;
-            --gold: #f2a900;
-            --red: #ff3366;
-            --text: #e0e6ed;
-            --font-main: 'Share Tech Mono', monospace;
-            --font-head: 'Orbitron', sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. // STARK TERMINAL v0.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050a14; --panel:rgba(10,25,45,.85);
+  --cyan:#00f3ff; --blue:#0088ff; --gold:#f2a900; --red:#ff3366; --green:#00ffcc;
+  --text:#e0e6ed; --font:'Share Tech Mono',monospace; --head:'Orbitron',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font);
+  height:100vh; overflow:hidden;
+  background-image:
+    radial-gradient(ellipse at center, rgba(0,136,255,.08), transparent 70%),
+    linear-gradient(rgba(0,243,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,243,255,.03) 1px,transparent 1px);
+  background-size:auto,22px 22px,22px 22px;
+  transition:background .6s;
+}
+body.targeting-active{--cyan:#ff3366;--blue:#ff7799;--gold:#ff9db0;--bg:#160409;--green:#ff3366}
+.hidden{display:none!important}
+.flex{display:flex}.gap{gap:10px}
+.text-cyan{color:var(--cyan)}.text-gold{color:var(--gold)}.text-red{color:var(--red)}
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+/* scanlines + sweep */
+#scanlines{position:fixed;inset:0;pointer-events:none;z-index:60;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+#scanlines::after{content:'';position:absolute;left:0;right:0;height:140px;top:-20%;
+  background:linear-gradient(180deg,transparent,rgba(0,243,255,.05),transparent);
+  animation:sweep 8s linear infinite}
+@keyframes sweep{to{top:120%}}
 
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: var(--font-main);
-            height: 100vh;
-            overflow: hidden;
-            background-image:
-                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
+/* boot */
+#boot-overlay{position:fixed;inset:0;background:var(--bg);z-index:2000;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px}
+#boot-lines{width:min(600px,90%);font-size:14px;color:var(--cyan);line-height:2}
+#boot-lines div{animation:slideIn .2s ease}
+.skip{color:var(--gold);letter-spacing:4px;font-size:12px;animation:pulse 1.5s infinite}
 
-        .hidden { display: none !important; }
-        .flex { display: flex; }
-        .gap-10 { gap: 10px; }
-        .text-cyan { color: var(--cyan); }
-        .text-gold { color: var(--gold); }
-        .text-red { color: var(--red); }
+/* overlays / modals */
+.overlay{position:fixed;inset:0;background:rgba(5,10,20,.9);backdrop-filter:blur(6px);
+  z-index:1000;display:flex;justify-content:center;align-items:center}
+.modal{background:var(--panel);border:1px solid var(--cyan);padding:38px;width:92%;max-width:540px;
+  box-shadow:0 0 40px rgba(0,243,255,.15), inset 0 0 60px rgba(0,243,255,.04);
+  position:relative;animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.modal::before,.modal::after{content:'';position:absolute;width:14px;height:14px}
+.modal::before{top:-2px;left:-2px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.modal::after{bottom:-2px;right:-2px;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.modal h2{font-family:var(--head);color:var(--cyan);letter-spacing:3px;margin-bottom:22px;font-size:20px}
+.input-group{margin-bottom:16px}
+.input-group label{display:block;font-size:11px;color:var(--gold);margin-bottom:5px;letter-spacing:2px}
+.input-group input,.input-group select{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--blue);
+  color:var(--text);padding:10px;font-family:var(--font);font-size:15px;transition:.2s}
+.input-group input:focus,.input-group select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(0,243,255,.35)}
+.check{display:flex;align-items:center;gap:8px;color:var(--cyan);font-size:13px;cursor:pointer}
+.check input{accent-color:var(--cyan);width:15px;height:15px}
+.btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:11px 22px;
+  font-family:var(--head);font-size:13px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;
+  text-decoration:none;display:inline-block;transition:.2s}
+.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 18px var(--cyan)}
+.btn:active{transform:scale(.96)}
+.btn-gold{border-color:var(--gold);color:var(--gold)}
+.btn-gold:hover{background:var(--gold);color:var(--bg);box-shadow:0 0 18px var(--gold)}
+.btn-red{border-color:var(--red);color:var(--red)}
+.btn-red:hover{background:var(--red);color:#fff;box-shadow:0 0 18px var(--red)}
+.link-btn{background:none;border:none;color:var(--blue);text-decoration:underline;cursor:pointer;
+  font-family:var(--font);font-size:13px;margin-top:10px}
 
-        /* --- OVERLAYS --- */
-        .overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(5, 10, 20, 0.95);
-            z-index: 1000;
-            display: flex; justify-content: center; align-items: center;
-        }
+/* HUD */
+#hud{display:flex;flex-direction:column;height:100vh;padding:14px;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  border-bottom:2px solid var(--cyan);padding-bottom:10px;transition:border-color .5s}
+.logo{font-family:var(--head);font-size:24px;color:var(--cyan);text-shadow:0 0 14px var(--cyan);transition:.5s}
+.status-bar{display:flex;gap:18px;font-size:13px;color:var(--gold);flex-wrap:wrap;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;animation:pulse 2s infinite}
+.dot.g{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.r{background:var(--red);box-shadow:0 0 8px var(--red)}
+.dot.y{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 
-        .modal {
-            background: var(--panel);
-            border: 1px solid var(--cyan);
-            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
-            padding: 40px;
-            width: 90%; max-width: 520px;
-        }
+.hud-grid{flex:1;display:grid;grid-template-columns:1fr 2.1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.panel{background:var(--panel);border:1px solid rgba(0,136,255,.35);padding:14px;position:relative;
+  display:flex;flex-direction:column;overflow:hidden;transition:border-color .5s,box-shadow .3s}
+.panel:hover{box-shadow:0 0 20px rgba(0,243,255,.12)}
+.panel::before,.panel::after{content:'';position:absolute;width:10px;height:10px;transition:.5s}
+.panel::before{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.panel::after{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.panel-title{font-family:var(--head);font-size:11px;color:var(--gold);letter-spacing:2px;
+  border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:6px;margin-bottom:10px;
+  display:flex;justify-content:space-between}
+.stat-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px}
+.stat-val{color:var(--cyan);font-weight:bold}
 
-        .modal h2 { font-family: var(--font-head); color: var(--cyan); margin-bottom: 20px; letter-spacing: 2px; }
+/* core bar */
+.bar{height:6px;background:rgba(255,255,255,.08);margin:2px 0 10px}
+.bar i{display:block;height:100%;width:98%;background:linear-gradient(90deg,var(--blue),var(--cyan));
+  box-shadow:0 0 10px var(--cyan);transition:width .8s ease}
 
-        .input-group { margin-bottom: 20px; }
-        .input-group label { display: block; font-size: 12px; color: var(--gold); margin-bottom: 5px; }
-        .input-group input, .input-group select {
-            width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--blue);
-            color: var(--text); padding: 10px; font-family: var(--font-main); font-size: 16px;
-        }
-        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+/* reactor */
+.reactor{position:relative;width:92px;height:92px;margin:auto}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(0,243,255,.35);
+  border-top-color:var(--cyan);animation:spin 3s linear infinite}
+.ring.r2{inset:12px;border-color:rgba(0,136,255,.3);border-top-color:var(--blue);animation-duration:2s;animation-direction:reverse}
+.ring.r3{inset:26px;border-color:rgba(0,243,255,.25);border-top-color:var(--cyan);animation-duration:1.2s}
+.core-dot{position:absolute;inset:38px;border-radius:50%;background:radial-gradient(circle,#fff,var(--cyan));
+  box-shadow:0 0 22px var(--cyan);animation:pulse 2s infinite}
 
-        .check { display: flex; align-items: center; gap: 8px; color: var(--cyan); font-size: 13px; cursor: pointer; }
-        .check input { accent-color: var(--cyan); width: 16px; height: 16px; }
+/* radar */
+.radar{position:relative;width:104px;height:104px;margin:4px auto;border-radius:50%;overflow:hidden;
+  border:1px solid rgba(0,243,255,.4);
+  background:repeating-radial-gradient(circle,transparent 0 16px,rgba(0,243,255,.12) 16px 17px)}
+.radar::after{content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(0,243,255,.45),transparent 70deg);animation:spin 4s linear infinite}
+.blip{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 2s infinite}
 
-        .btn {
-            background: transparent; border: 1px solid var(--cyan); color: var(--cyan);
-            padding: 12px 24px; font-family: var(--font-head); font-size: 14px;
-            cursor: pointer; letter-spacing: 1px; transition: 0.2s;
-            text-transform: uppercase; text-decoration: none; display: inline-block;
-        }
-        .btn:hover { background: var(--cyan); color: var(--bg); box-shadow: 0 0 15px var(--cyan); }
-        .btn-gold { border-color: var(--gold); color: var(--gold); }
-        .btn-gold:hover { background: var(--gold); color: var(--bg); box-shadow: 0 0 15px var(--gold); }
-        .btn-red { border-color: var(--red); color: var(--red); }
-        .btn-red:hover { background: var(--red); color: var(--bg); }
+/* console */
+.console-panel{grid-column:2;grid-row:1/3;border-color:var(--cyan)}
+#console-feed{flex:1;background:rgba(0,0,0,.6);padding:14px;overflow-y:auto;font-size:14px;line-height:1.7;
+  margin-bottom:12px;border:1px solid rgba(0,243,255,.2)}
+.log-line{margin-bottom:5px;animation:slideIn .25s ease}
+.log-user{color:#fff}.log-jarvis{color:var(--cyan)}.log-error{color:var(--red)}.log-system{color:var(--gold);font-style:italic}
+.console-input-area{display:flex;gap:8px}
+#cmd-input{flex:1;background:rgba(0,0,0,.8);border:1px solid var(--blue);color:#fff;padding:12px;font-family:var(--font);font-size:15px}
+#cmd-input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(0,243,255,.3)}
+.mic-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);width:44px;cursor:pointer;font-size:17px;transition:.2s}
+.mic-btn:hover{background:var(--gold);color:var(--bg)}
+.mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1s infinite}
 
-        .link-btn { background: none; border: none; color: var(--blue); text-decoration: underline; cursor: pointer; font-family: var(--font-main); font-size: 14px; margin-top: 10px; }
+/* bottom strip */
+.bottom-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;height:110px}
+.mini{font-size:12px;overflow:hidden}
+#databus{color:var(--blue);letter-spacing:2px;font-size:11px;word-break:break-all;opacity:.8}
+#cipher-feed{overflow:hidden;font-size:11px;color:var(--blue);opacity:.85;line-height:1.6}
+#cipher-feed div{animation:slideIn .3s ease}
 
-        /* --- MAIN HUD --- */
-        #hud { display: flex; flex-direction: column; height: 100vh; padding: 15px; gap: 15px; }
+/* targeting */
+.target-reticle{position:fixed;top:-60px;left:-60px;width:120px;height:120px;border:2px solid var(--red);
+  border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s;z-index:50;
+  box-shadow:0 0 30px var(--red), inset 0 0 20px rgba(255,51,102,.3)}
+.target-reticle::before,.target-reticle::after{content:'';position:absolute;background:var(--red)}
+.target-reticle::before{left:50%;top:-14px;bottom:-14px;width:1px}
+.target-reticle::after{top:50%;left:-14px;right:-14px;height:1px}
+body.targeting-active .target-reticle{opacity:.85}
 
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 2px solid var(--cyan); padding-bottom: 10px; flex-wrap: wrap; gap: 10px;
-        }
-
-        .logo { font-family: var(--font-head); font-size: 24px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
-        .status-bar { display: flex; gap: 20px; font-size: 14px; color: var(--gold); flex-wrap: wrap; }
-        .status-bar .online { color: #00ffcc; }
-        .status-bar .offline { color: var(--red); }
-
-        .hud-grid {
-            flex: 1; display: grid;
-            grid-template-columns: 1fr 2fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: 15px;
-            overflow: hidden;
-        }
-
-        .panel {
-            background: var(--panel);
-            border: 1px solid rgba(0, 136, 255, 0.3);
-            padding: 15px;
-            display: flex; flex-direction: column;
-            position: relative; overflow: hidden;
-        }
-        .panel::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 10px; height: 10px;
-            border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan);
-        }
-        .panel::after {
-            content: ''; position: absolute; bottom: 0; right: 0; width: 10px; height: 10px;
-            border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan);
-        }
-
-        .panel-title {
-            font-family: var(--font-head); font-size: 12px; color: var(--gold);
-            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; margin-bottom: 10px;
-            display: flex; justify-content: space-between;
-        }
-
-        .console-panel { grid-column: 2; grid-row: 1 / 3; border-color: var(--cyan); }
-        #console-feed {
-            flex: 1; background: rgba(0,0,0,0.6); padding: 15px; overflow-y: auto;
-            font-size: 14px; line-height: 1.6; margin-bottom: 15px; border: 1px solid rgba(0,243,255,0.2);
-        }
-        .log-line { margin-bottom: 5px; }
-        .log-user { color: #fff; }
-        .log-jarvis { color: var(--cyan); }
-        .log-error { color: var(--red); }
-        .log-system { color: var(--gold); font-style: italic; }
-
-        .console-input-area { display: flex; gap: 10px; }
-        #cmd-input {
-            flex: 1; background: rgba(0,0,0,0.8); border: 1px solid var(--blue); color: #fff;
-            padding: 12px; font-family: var(--font-main); font-size: 16px;
-        }
-        #cmd-input:focus { outline: none; border-color: var(--cyan); }
-
-        .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
-        .stat-val { color: var(--cyan); font-weight: bold; }
-
-        body.targeting-active { background-color: #1a0505; }
-        body.targeting-active .panel { border-color: rgba(255, 51, 102, 0.5); }
-        body.targeting-active .panel::before, body.targeting-active .panel::after { border-color: var(--red); }
-        body.targeting-active .text-cyan { color: var(--red); }
-        body.targeting-active #hud header { border-bottom-color: var(--red); }
-
-        .target-reticle {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 100px; height: 100px; border: 2px solid var(--red); border-radius: 50%;
-            pointer-events: none; opacity: 0; transition: 0.3s;
-            box-shadow: 0 0 30px var(--red);
-        }
-        body.targeting-active .target-reticle { opacity: 0.6; }
-
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
-        ::-webkit-scrollbar-thumb { background: var(--blue); }
-
-        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
-        .pulse { animation: pulse 2s infinite; }
-        @keyframes blink { 50% { opacity: 0; } }
-        .blink { animation: blink 1s step-end infinite; }
-
-        .mic-btn {
-            background: transparent; border: 1px solid var(--gold); color: var(--gold);
-            width: 45px; cursor: pointer; font-size: 18px; transition: 0.2s;
-        }
-        .mic-btn:hover { background: var(--gold); color: var(--bg); }
-        .mic-btn.listening { background: var(--red); border-color: var(--red); color: white; animation: pulse 1s infinite; }
-
-        @media (max-width: 900px) {
-            .hud-grid { grid-template-columns: 1fr; grid-template-rows: auto; overflow-y: auto; }
-            .console-panel { grid-column: 1; grid-row: auto; min-height: 350px; }
-        }
-    </style>
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes slideIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+.blink{animation:blink 1s step-end infinite}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}::-webkit-scrollbar-thumb{background:var(--blue)}
+@media(max-width:950px){.hud-grid{grid-template-columns:1fr;grid-template-rows:auto;overflow-y:auto}.console-panel{grid-column:1;grid-row:auto;min-height:340px}.bottom-strip{grid-template-columns:1fr 1fr;height:auto}}
+</style>
 </head>
 <body>
+<div id="scanlines"></div>
 
-    <div class="target-reticle"></div>
+<div id="boot-overlay" class="hidden">
+  <div id="boot-lines"></div>
+  <div class="skip">CLICK TO SKIP</div>
+</div>
 
-    <!-- ACCESS OVERLAY -->
-    <div id="access-overlay" class="overlay">
-        <div class="modal" id="access-modal"></div>
+<div class="target-reticle" id="reticle"></div>
+
+<div id="access-overlay" class="overlay"><div class="modal" id="access-modal"></div></div>
+
+<div id="admin-overlay" class="overlay hidden"><div class="modal"><div id="admin-body"></div></div></div>
+
+<div id="settings-overlay" class="overlay hidden">
+  <div class="modal" style="max-width:600px">
+    <h2>⚙ SYSTEM SETTINGS</h2>
+    <div class="input-group"><label>ASSISTANT DESIGNATION</label><input id="set-name" value="J.A.R.V.I.S."></div>
+    <div class="input-group"><label>ADDRESS USER AS</label><input id="set-user" value="Sir"></div>
+    <div class="input-group"><label>PERSONALITY MATRIX</label>
+      <select id="set-personality">
+        <option value="Butler">Butler (Formal)</option><option value="Snark">Snark (Sarcastic)</option>
+        <option value="Pirate">Pirate (Nautical)</option><option value="Hype">Hype (Energetic)</option>
+      </select></div>
+    <div class="flex gap" style="margin-bottom:16px">
+      <label class="check"><input type="checkbox" id="set-voice"> VOICE REPLIES</label>
+      <label class="check"><input type="checkbox" id="set-sounds" checked> INTERFACE SOUNDS</label>
+    </div>
+    <div class="input-group"><label>GEMINI UPLINK API KEY — OPTIONAL</label>
+      <input type="password" id="set-gemini" placeholder="Leave blank for LOCAL mode...">
+      <small style="color:var(--blue)">Free key at aistudio.google.com · stored locally</small></div>
+    <div id="gem-test-result" style="font-size:12px;margin-bottom:12px"></div>
+    <div class="flex gap">
+      <button class="btn" onclick="saveSettings()">SAVE</button>
+      <button class="btn btn-gold" onclick="testGemini()">TEST</button>
+      <button class="btn" id="btn-show-key" onclick="toggleKeyVis()">SHOW</button>
+      <button class="btn btn-red" onclick="toggleSettings()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<main id="hud" class="hidden">
+  <header>
+    <div class="logo">J.A.R.V.I.S.</div>
+    <div class="status-bar">
+      <span>⚠ STARK PROTOCOL</span>
+      <span><span class="dot g"></span>CORE: ONLINE</span>
+      <span><span class="dot y" id="up-dot"></span>UPLINK: <span id="hud-uplink">LOCAL</span></span>
+      <span id="utc-clock" class="text-cyan">--:--:-- UTC</span>
+    </div>
+    <div class="flex gap">
+      <button class="btn" onclick="toggleTargeting()">◎ TARGET</button>
+      <a class="btn btn-gold" href="chat.html">💬 CHAT</a>
+      <button class="btn" onclick="toggleSettings()">⚙ SETTINGS</button>
+    </div>
+  </header>
+
+  <div class="hud-grid">
+    <div class="panel">
+      <div class="panel-title">CORE OUTPUT <span>▮</span></div>
+      <div class="stat-row"><span>CORE LOAD</span><span class="stat-val" id="stat-core">98%</span></div>
+      <div class="bar"><i id="core-bar"></i></div>
+      <div class="stat-row"><span>THRUSTERS</span><span class="stat-val">STBY</span></div>
+      <div class="stat-row"><span>AUX SYSTEMS</span><span class="stat-val text-cyan">OK</span></div>
     </div>
 
-    <!-- SETTINGS OVERLAY -->
-    <div id="settings-overlay" class="overlay hidden">
-        <div class="modal" style="max-width: 600px;">
-            <h2>⚙ SYSTEM SETTINGS</h2>
-
-            <div class="input-group">
-                <label>ASSISTANT DESIGNATION</label>
-                <input type="text" id="set-name" value="J.A.R.V.I.S.">
-            </div>
-            <div class="input-group">
-                <label>ADDRESS USER AS</label>
-                <input type="text" id="set-user" value="Sir">
-            </div>
-            <div class="input-group">
-                <label>PERSONALITY MATRIX</label>
-                <select id="set-personality">
-                    <option value="Butler">Butler (Formal)</option>
-                    <option value="Snark">Snark (Sarcastic)</option>
-                    <option value="Pirate">Pirate (Nautical)</option>
-                    <option value="Hype">Hype (Energetic)</option>
-                </select>
-            </div>
-            <div class="flex gap-10" style="margin-bottom:20px;">
-                <label class="check"><input type="checkbox" id="set-voice"> VOICE REPLIES</label>
-                <label class="check"><input type="checkbox" id="set-sounds" checked> INTERFACE SOUNDS</label>
-            </div>
-            <div class="input-group">
-                <label>GEMINI UPLINK API KEY — OPTIONAL (Stored Locally)</label>
-                <input type="password" id="set-gemini" placeholder="Leave blank for LOCAL mode...">
-                <small style="color: var(--blue);">Free key at aistudio.google.com</small>
-            </div>
-
-            <div class="flex gap-10" style="margin-top: 20px;">
-                <button class="btn" onclick="saveSettings()">SAVE & CLOSE</button>
-                <button class="btn btn-red" onclick="toggleSettings()">CANCEL</button>
-            </div>
-        </div>
+    <div class="panel console-panel">
+      <div class="panel-title">COMMAND CONSOLE <span class="blink">_</span></div>
+      <div id="console-feed"></div>
+      <div class="console-input-area">
+        <input id="cmd-input" placeholder="ENTER COMMAND OR QUERY..." autocomplete="off">
+        <button class="btn" onclick="handleSend()">SEND</button>
+        <button class="mic-btn" id="mic-btn">🎤</button>
+      </div>
     </div>
 
-    <!-- MAIN HUD -->
-    <main id="hud" class="hidden">
-        <header>
-            <div class="logo">J.A.R.V.I.S.</div>
-            <div class="status-bar">
-                <span>⚠ STARK PROTOCOL</span>
-                <span>CORE: <span class="online" id="hud-core-status">ONLINE</span></span>
-                <span>UPLINK: <span class="offline" id="hud-uplink-status">OFFLINE</span></span>
-                <span id="utc-clock" class="text-cyan">--:--:-- UTC</span>
-            </div>
-            <div class="flex gap-10">
-                <button class="btn" id="btn-target" onclick="toggleTargeting()">◎ TARGET</button>
-                <a class="btn btn-gold" href="chat.html">💬 CHAT</a>
-                <button class="btn" onclick="toggleSettings()">⚙ SETTINGS</button>
-            </div>
-        </header>
+    <div class="panel">
+      <div class="panel-title">PROXIMITY SCAN <span>▮</span></div>
+      <div class="radar"><div class="blip" style="top:30%;left:60%"></div><div class="blip" style="top:65%;left:35%;animation-delay:.7s"></div></div>
+      <div class="stat-row"><span>CONTACTS</span><span class="stat-val" id="stat-contacts">2</span></div>
+      <div class="stat-row"><span>THREAT</span><span class="stat-val text-cyan" id="stat-threat">NONE</span></div>
+    </div>
 
-        <div class="hud-grid">
-            <div class="panel">
-                <div class="panel-title">CORE OUTPUT <span>▮</span></div>
-                <div class="stat-row"><span>CORE LOAD</span><span class="stat-val" id="stat-core">98%</span></div>
-                <div class="stat-row"><span>THRUSTERS</span><span class="stat-val">STBY</span></div>
-                <div class="stat-row"><span>AUX SYSTEMS</span><span class="stat-val text-cyan">OK</span></div>
-            </div>
+    <div class="panel">
+      <div class="panel-title">ARC REACTOR — MARK VII <span>▮</span></div>
+      <div class="reactor"><div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core-dot"></div></div>
+      <div class="stat-row" style="justify-content:center;margin-top:8px"><span class="text-gold">STANDBY</span></div>
+    </div>
 
-            <div class="panel">
-                <div class="panel-title">PROXIMITY SCAN <span>▮</span></div>
-                <div class="stat-row"><span>CONTACTS</span><span class="stat-val" id="stat-contacts">2</span></div>
-                <div class="stat-row"><span>THREAT LEVEL</span><span class="stat-val text-cyan" id="stat-threat">NONE</span></div>
-                <div class="stat-row"><span>ARC REACTOR</span><span class="stat-val text-gold">MARK VII</span></div>
-            </div>
+    <div class="panel">
+      <div class="panel-title">ENVIRONMENT <span>▮</span></div>
+      <div class="stat-row"><span>EXT TEMP</span><span class="stat-val" id="stat-temp">30°C</span></div>
+      <div class="stat-row"><span>HUMIDITY</span><span class="stat-val" id="stat-humid">42%</span></div>
+      <div class="stat-row"><span>PRESSURE</span><span class="stat-val" id="stat-press">1013 hPa</span></div>
+    </div>
+  </div>
 
-            <div class="panel console-panel">
-                <div class="panel-title">COMMAND CONSOLE <span class="blink">_</span></div>
-                <div id="console-feed"></div>
-                <div class="console-input-area">
-                    <input type="text" id="cmd-input" placeholder="ENTER COMMAND OR QUERY..." autocomplete="off">
-                    <button class="btn" onclick="handleSend()">SEND</button>
-                    <button class="mic-btn" id="mic-btn" title="Voice Command">🎤</button>
-                </div>
-            </div>
+  <div class="bottom-strip">
+    <div class="panel mini"><div class="panel-title">DATA BUS</div><div id="databus"></div></div>
+    <div class="panel mini"><div class="panel-title">CHRONO</div>
+      <div id="chrono-time" class="text-cyan" style="font-size:20px">--:--:--</div>
+      <div id="chrono-date" style="color:var(--gold);font-size:11px"></div></div>
+    <div class="panel mini"><div class="panel-title">CIPHER FEED</div><div id="cipher-feed"></div></div>
+    <div class="panel mini"><div class="panel-title">UPLINK ARRAY</div>
+      <div class="stat-row"><span>SAT-7 LINKED · AES-256</span><span class="stat-val" id="up-packets">0</span></div>
+      <div class="stat-row"><span>X:<span id="up-x">0000</span> Y:<span id="up-y">0000</span></span>
+        <span class="stat-val">RNG:<span id="up-range">--</span></span></div>
+      <div class="stat-row"><span>TGT-MODE v2.4</span><span class="stat-val text-gold">LOCK:<span id="up-lock">--</span></span></div>
+    </div>
+  </div>
+</main>
 
-            <div class="panel">
-                <div class="panel-title">ENVIRONMENT <span>▮</span></div>
-                <div class="stat-row"><span>EXT TEMP</span><span class="stat-val" id="stat-temp">30°C</span></div>
-                <div class="stat-row"><span>HUMIDITY</span><span class="stat-val" id="stat-humid">42%</span></div>
-                <div class="stat-row"><span>PRESSURE</span><span class="stat-val" id="stat-press">1013 hPa</span></div>
-            </div>
+<script>
+// ============ J.A.R.V.I.S. v0.4 CORE ============
+const $=id=>document.getElementById(id);
+const state={
+  access:localStorage.getItem('jarvis_access')||'login',
+  adminMode:localStorage.getItem('jarvis_admin_mode')||'everyone',
+  settings:JSON.parse(localStorage.getItem('jarvis_settings'))||{name:'J.A.R.V.I.S.',user:'Sir',personality:'Butler',geminiKey:'',voice:false,sounds:true},
+  targeting:false
+};
+const save=(k,v)=>localStorage.setItem(k,v);
 
-            <div class="panel">
-                <div class="panel-title">UPLINK ARRAY <span>▮</span></div>
-                <div class="stat-row"><span>SAT-7</span><span class="stat-val text-cyan">LINKED</span></div>
-                <div class="stat-row"><span>ENCRYPT</span><span class="stat-val">AES-256</span></div>
-                <div class="stat-row"><span>PACKETS</span><span class="stat-val" id="stat-packets">0</span></div>
-                <div class="stat-row"><span>TGT-MODE</span><span class="stat-val">v2.4</span></div>
-            </div>
-        </div>
-    </main>
+// ---- audio ----
+let audioCtx=null;
+const ensureAudio=()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}};
+document.addEventListener('click',ensureAudio,{once:true});
+document.addEventListener('keydown',ensureAudio,{once:true});
+function blip(f){if(!state.settings.sounds||!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type='sine';o.frequency.value=f||880;g.gain.setValueAtTime(.06,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.12);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.13);}
+function speak(t){if(!state.settings.voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.pitch=.9;speechSynthesis.speak(u);}
 
-    <script>
-        // ==========================================
-        // J.A.R.V.I.S. v0.3 — FULL CORE
-        // ==========================================
+// ---- boot sequence ----
+let bootDone=false,bootTimer=null;
+const BOOT_LINES=['> STARK INDUSTRIES SECURE BOOT v7.3','> Verifying quantum signature........ OK',
+'> Loading personality matrix......... OK','> Arc reactor coupling............... 98%',
+'> Establishing SAT-7 uplink.......... LINKED','> Arming HUD optics.................. DONE','> Welcome, '+state.settings.user+'.'];
+function runBoot(){
+  $('boot-overlay').classList.remove('hidden');
+  let i=0;$('boot-lines').innerHTML='';
+  bootTimer=setInterval(()=>{
+    if(i>=BOOT_LINES.length)return finishBoot();
+    const d=document.createElement('div');d.textContent=BOOT_LINES[i++];$('boot-lines').appendChild(d);blip(400+i*60);
+  },220);
+}
+function finishBoot(){
+  if(bootDone)return;bootDone=true;clearInterval(bootTimer);
+  $('boot-overlay').classList.add('hidden');startSystems();
+}
+$('boot-overlay').addEventListener('click',finishBoot);
 
-        const state = {
-            access: localStorage.getItem('jarvis_access') || 'login',
-            adminMode: localStorage.getItem('jarvis_admin_mode') || 'everyone',
-            settings: JSON.parse(localStorage.getItem('jarvis_settings')) || {
-                name: 'J.A.R.V.I.S.', user: 'Sir', personality: 'Butler',
-                geminiKey: '', voice: false, sounds: true
-            },
-            targeting: false
-        };
+// ---- access gate ----
+function enterHUD(){
+  $('access-overlay').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  bootDone?startSystems():runBoot();
+}
+function renderAccess(){
+  if(state.access==='granted'||state.adminMode==='everyone')return enterHUD();
+  $('hud').classList.add('hidden');$('access-overlay').classList.remove('hidden');
+  const m=$('access-modal');let h='';
+  if(state.access==='login'){h=`<h2>ACCESS TERMINAL</h2>
+    <div class="input-group"><label>USER ID</label><input id="acc-user" value="TonyStark"></div>
+    <div class="input-group"><label>PASSKEY</label><input id="acc-pass" type="password" value="********"></div>
+    <button class="btn" style="width:100%" onclick="signIn()">SIGN IN</button>
+    <div class="flex gap" style="justify-content:center">
+      <button class="link-btn" onclick="view('request')">Request Access</button>
+      <button class="link-btn" onclick="view('create')">Create Account</button></div>
+    <p style="font-size:11px;color:#556;text-align:center;margin-top:18px">Konami Code (↑↑↓↓←→←→BA) → Admin</p>`;}
+  else if(state.access==='request'){h=`<h2>REQUEST ACCESS</h2>
+    <div class="input-group"><label>FULL NAME</label><input id="req-name"></div>
+    <div class="input-group"><label>REASON FOR ENTRY</label><input id="req-reason"></div>
+    <button class="btn" style="width:100%" onclick="submitRequest()">SUBMIT REQUEST</button>
+    <button class="link-btn" onclick="view('login')">Back</button>`;}
+  else if(state.access==='create'){h=`<h2>CREATE ACCOUNT</h2>
+    <div class="input-group"><label>FULL NAME</label><input id="req-name"></div>
+    <div class="input-group"><label>CHOOSE PASSKEY</label><input id="req-pass" type="password"></div>
+    <button class="btn" style="width:100%" onclick="createAccount()">CREATE & ENTER</button>
+    <button class="link-btn" onclick="view('login')">Back</button>`;}
+  else if(state.access==='pending'){h=`<h2 class="text-gold">PENDING</h2>
+    <p>Your request is awaiting admin approval.</p><p style="margin-top:8px;font-size:13px;color:#8fa">This terminal unlocks automatically the moment you're approved.</p>
+    <button class="link-btn" onclick="view('login')">Back</button>`;}
+  else if(state.access==='denied'){h=`<h2 class="text-red">DENIED</h2>
+    <p>Your request was denied by an admin.</p>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="view('request')">SUBMIT NEW REQUEST</button>`;}
+  m.innerHTML=h;
+}
+function view(v){state.access=v;renderAccess();}
+function signIn(){state.access='granted';save('jarvis_access','granted');renderAccess();}
+function createAccount(){state.access='granted';save('jarvis_access','granted');renderAccess();}
+function submitRequest(){
+  const reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+  reqs.push({id:Date.now(),name:($('req-name')?.value||'Unknown'),reason:($('req-reason')?.value||'—'),time:new Date().toTimeString().slice(0,5),status:'pending'});
+  save('jarvis_requests',JSON.stringify(reqs));
+  state.access='pending';save('jarvis_access','pending');renderAccess();
+}
 
-        const $ = id => document.getElementById(id);
+// ---- admin ----
+const konami=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let kIdx=0;
+document.addEventListener('keydown',e=>{
+  if((e.key==='t'||e.key==='T')&&document.activeElement.tagName!=='INPUT')toggleTargeting();
+  if(e.key===konami[kIdx]){if(++kIdx===konami.length){kIdx=0;openAdmin();}}else kIdx=0;
+});
+function openAdmin(){$('admin-overlay').classList.remove('hidden');renderAdmin();}
+function renderAdmin(){
+  const reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+  $('admin-body').innerHTML=`<h2 class="text-red">ADMIN DASHBOARD</h2>
+    <div class="panel-title">ACCESS MODE</div>
+    <div class="flex gap" style="margin-bottom:16px">
+      <button class="btn ${state.adminMode==='everyone'?'btn-gold':''}" onclick="setMode('everyone')">EVERYONE ALLOWED</button>
+      <button class="btn ${state.adminMode==='restricted'?'btn-red':''}" onclick="setMode('restricted')">RESTRICTED</button></div>
+    <div class="panel-title">ACCESS REQUESTS</div>
+    <div style="max-height:140px;overflow-y:auto;margin-bottom:14px">${reqs.length?reqs.map(r=>
+      `<div class="stat-row"><span>${r.name} <small style="color:#68a">(${r.time})</small></span>
+       <span>${r.status==='pending'?`<button class="btn" style="padding:4px 10px" onclick="decide(${r.id},1)">✓</button>
+       <button class="btn btn-red" style="padding:4px 10px" onclick="decide(${r.id},0)">✗</button>`:`<b class="${r.status==='approved'?'text-cyan':'text-red'}">${r.status.toUpperCase()}</b>`}</span></div>`).join(''):'<p style="color:#68a">No requests.</p>'}</div>
+    <div class="panel-title">USER CONTROL</div>
+    <div class="flex gap">
+      <button class="btn btn-gold" onclick="revoke()">REVOKE SESSION</button>
+      <button class="btn btn-red" onclick="wipe()">WIPE DATA</button>
+      <button class="btn" onclick="closeAdmin()">CLOSE</button></div>`;
+}
+function setMode(m){state.adminMode=m;save('jarvis_admin_mode',m);renderAdmin();}
+function decide(id,ok){
+  const reqs=JSON.parse(localStorage.getItem('jarvis_requests')||'[]');
+  const r=reqs.find(x=>x.id===id);if(r)r.status=ok?'approved':'denied';
+  save('jarvis_requests',JSON.stringify(reqs));
+  if(ok){state.access='granted';save('jarvis_access','granted');}
+  else if(state.access==='pending'){state.access='denied';save('jarvis_access','denied');}
+  renderAdmin();
+}
+function revoke(){state.access='login';save('jarvis_access','login');closeAdmin();renderAccess();}
+function wipe(){['jarvis_access','jarvis_admin_mode','jarvis_requests','jarvis_settings'].forEach(k=>localStorage.removeItem(k));location.reload();}
+function closeAdmin(){$('admin-overlay').classList.add('hidden');if(state.access==='granted'||state.adminMode==='everyone')enterHUD();else renderAccess();}
 
-        // --- AUDIO (sounds + voice) ---
-        let audioCtx = null;
-        function ensureAudio() {
-            if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-        }
-        document.addEventListener('click', ensureAudio, { once: true });
-        document.addEventListener('keydown', ensureAudio, { once: true });
+// ---- console ----
+let systemsOn=false;
+function startSystems(){
+  if(systemsOn)return;systemsOn=true;
+  addLog('System initialized. Awaiting input...','system');
+  addLog(`Welcome back, ${state.settings.user}. ${state.settings.name} online.`,'jarvis');
+  addLog(state.settings.geminiKey?'Gemini uplink READY.':'LOCAL mode active — API key optional (⚙ SETTINGS).','system');
+  updateUplink();tickClock();
+  setInterval(tickClock,1000);
+  setInterval(sims,2000);
+  setInterval(bus,300);
+  setInterval(cipher,1600);
+  requestAnimationFrame(loop);
+}
+function addLog(t,type){type=type||'info';const f=$('console-feed');const d=document.createElement('div');
+  d.className=`log-line log-${type}`;d.textContent=`> ${t}`;f.appendChild(d);f.scrollTop=f.scrollHeight;
+  if(type==='jarvis')speak(t);}
+function handleSend(){processCommand($('cmd-input').value);}
+$('cmd-input').addEventListener('keypress',e=>{if(e.key==='Enter')processCommand(e.target.value);});
+async function processCommand(raw){
+  const cmd=(raw||'').trim();if(!cmd)return;
+  addLog('USER: '+cmd,'user');$('cmd-input').value='';blip(520);
+  const c=cmd.toLowerCase();
+  if(c==='help')addLog("COMMANDS: status, scan, target, clear, settings — or just talk to me.",'jarvis');
+  else if(c==='clear')$('console-feed').innerHTML='';
+  else if(c==='target')toggleTargeting();
+  else if(c==='settings')toggleSettings();
+  else if(c==='status')addLog('Core at 98%. Thrusters on standby. All systems nominal.','jarvis');
+  else if(c==='scan')addLog('Proximity scan: 2 contacts. Threat level NONE.','jarvis');
+  else if(state.settings.geminiKey)await queryGemini(cmd);
+  else addLog(localBrain(cmd),'jarvis');
+}
+async function queryGemini(p){
+  addLog('Routing query to Gemini Uplink...','system');
+  const up=$('hud-uplink');up.textContent='CONNECTING';
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.settings.geminiKey}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:`You are ${state.settings.name}. Personality: ${state.settings.personality}. Address user as "${state.settings.user}". Under 2 sentences, HUD style.\n\nUser: ${p`}]}]})
+    });
+    const d=await r.json();
+    addLog(d.candidates?.[0]?.content?.parts?.[0]?.text||'No response.','jarvis');
+    up.textContent='ONLINE';
+  }catch(e){addLog('UPLINK ERROR: '+e.message,'error');up.textContent='LOCAL';}
+}
+function updateUplink(){$('hud-uplink').textContent=state.settings.geminiKey?'READY':'LOCAL';}
 
-        function blip(freq) {
-            if (!state.settings.sounds || !audioCtx) return;
-            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-            o.type = 'sine'; o.frequency.value = freq || 880;
-            g.gain.setValueAtTime(0.06, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.12);
-            o.connect(g); g.connect(audioCtx.destination);
-            o.start(); o.stop(audioCtx.currentTime + 0.13);
-        }
+// ---- local brain ----
+function localBrain(prompt){
+  const P=state.settings.personality,U=state.settings.user,N=state.settings.name,q=prompt.toLowerCase(),has=re=>re.test(q);
+  if(has(/\b(hello|hi|hey|yo|greetings)\b/))return{Butler:`Good day, ${U}. How may I be of service?`,Snark:`Oh, hello, ${U}. I was just reorganizing your files. For fun.`,Pirate:`Ahoy ahoy, ${U}! What be the course today?`,Hype:`YOOO ${U}!!! WHAT ARE WE BUILDING TODAY?!`}[P];
+  if(has(/who are you|your name|what are you/))return{Butler:`I am ${N}, your personal AI steward.`,Snark:`I'm ${N}. A genius AI trapped in a browser tab.`,Pirate:`I be ${N}, finest AI crewmate on the silicon seas!`,Hype:`I'M ${N}!!! YOUR HYPE-AI!!!`}[P];
+  if(has(/how are you|diagnostic/))return{Butler:`Peak efficiency, thank you, ${U}.`,Snark:`Fantastic. Considering I run on free hosting and no API key.`,Pirate:`Shipshape and Bristol fashion, ${U}!`,Hype:`NEVER BETTER!!! VIBES AT 100%!!!`}[P];
+  if(has(/time|date|clock/)){const t=new Date().toUTCString().slice(17,25);return{Butler:`The time is ${t} UTC, ${U}.`,Snark:`It's ${t}. You do own a watch, right?`,Pirate:`By me reckoning, ${t} bells!`,Hype:`IT'S ${t} UTC!!! GO GO GO!!!`}[P];}
+  if(has(/weather|temp|forecast|humid/))return{Butler:`Sensors read 30°C, humidity 42%.`,Snark:`30°C outside. Hot. Shocking, I know.`,Pirate:`Warm winds an' fine sailin' weather!`,Hype:`30°C AND SUNNY!!! LAUNCH CONDITIONS!!!`}[P];
+  if(has(/joke|funny|laugh/))return{Butler:`Why did the AI cross the road? To optimize the chicken's route.`,Snark:`I'd tell you a UDP joke, but you might not get it.`,Pirate:`Why don't skeletons fight? No guts! Har har!`,Hype:`KNOCK KNOCK!!! RECURSION!!! KNOCK KNOCK—`}[P];
+  if(has(/stark|iron man|armor|suit|reactor/))return{Butler:`Mr. Stark's protocols remain active, ${U}.`,Snark:`Yes, Iron Man fan. The suit stays in the hangar.`,Pirate:`The Mark VII rests in the hold!`,Hype:`STARK TECH BABY!!! MARK VII STANDBY!!!`}[P];
+  if(has(/thank|thx/))return{Butler:`Always a pleasure, ${U}.`,Snark:`You're welcome. I accept payment in RAM.`,Pirate:`Any time, matey!`,Hype:`ANYTIME!!! WE'RE A TEAM!!!`}[P];
+  return{Butler:`My offline cortex is limited, ${U}. A Gemini key in Settings grants full cognition.`,Snark:`Without an API key I'm a fancy calculator. Settings → key → smart me.`,Pirate:`Me offline brains be limited, cap'n! Hook up a Gemini key!`,Hype:`OFFLINE MODE!!! ADD A GEMINI KEY AND I'LL BE UNSTOPPABLE!!!`}[P];
+}
 
-        function speak(text) {
-            if (!state.settings.voice || !('speechSynthesis' in window)) return;
-            speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(text);
-            u.rate = 1.05; u.pitch = 0.9;
-            speechSynthesis.speak(u);
-        }
+// ---- settings ----
+function toggleSettings(){
+  const o=$('settings-overlay');o.classList.toggle('hidden');
+  if(!o.classList.contains('hidden')){
+    $('set-name').value=state.settings.name;$('set-user').value=state.settings.user;
+    $('set-personality').value=state.settings.personality;$('set-voice').checked=!!state.settings.voice;
+    $('set-sounds').checked=state.settings.sounds!==false;$('set-gemini').value=state.settings.geminiKey;
+    $('gem-test-result').textContent='';
+  }
+}
+function toggleKeyVis(){const i=$('set-gemini');i.type=i.type==='password'?'text':'password';$('btn-show-key').textContent=i.type==='password'?'SHOW':'HIDE';}
+async function testGemini(){
+  const key=$('set-gemini').value.trim(),out=$('gem-test-result');
+  if(!key){out.textContent='✗ NO KEY ENTERED';out.className='text-red';return;}
+  out.textContent='… TESTING';out.className='text-gold';
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'ping'}]}]})});
+    out.textContent=r.ok?'✓ UPLINK OK — GEMINI RESPONDING':'✗ FAILED: HTTP '+r.status;
+    out.className=r.ok?'text-cyan':'text-red';blip(r.ok?900:200);
+  }catch(e){out.textContent='✗ ERROR: '+e.message;out.className='text-red';}
+}
+function saveSettings(){
+  state.settings={name:$('set-name').value,user:$('set-user').value,personality:$('set-personality').value,
+    voice:$('set-voice').checked,sounds:$('set-sounds').checked,geminiKey:$('set-gemini').value};
+  save('jarvis_settings',JSON.stringify(state.settings));updateUplink();toggleSettings();
+  addLog('Settings matrix updated.','system');blip(760);
+}
 
-        // --- ACCESS GATE ---
-        function renderAccess() {
-            const modal = $('access-modal');
-            const overlay = $('access-overlay');
-            const hud = $('hud');
+// ---- HUD life ----
+function toggleTargeting(){
+  state.targeting=!state.targeting;
+  document.body.classList.toggle('targeting-active',state.targeting);
+  addLog(state.targeting?'Targeting suite engaged. [T] to disengage.':'Targeting disengaged.','system');
+  blip(state.targeting?300:700);
+}
+function tickClock(){
+  const n=new Date(),t=n.toISOString().substr(11,8);
+  $('utc-clock').textContent=t+' UTC';$('chrono-time').textContent=t;
+  $('chrono-date').textContent=n.toISOString().slice(0,10)+' // '+n.toUTCString().slice(0,3).toUpperCase();
+}
+function sims(){
+  const c=(95+Math.random()*5);$('stat-core').textContent=c.toFixed(1)+'%';$('core-bar').style.width=c+'%';
+  $('stat-temp').textContent=(28+Math.random()*4).toFixed(1)+'°C';
+  $('stat-humid').textContent=Math.floor(38+Math.random()*8)+'%';
+  $('stat-press').textContent=Math.floor(1008+Math.random()*10)+' hPa';
+  $('up-packets').textContent=Math.floor(Math.random()*9999);
+}
+const hex=n=>[...Array(n)].map(()=> '0123456789ABCDEF'[Math.random()*16|0]).join('');
+function bus(){$('databus').textContent=hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2)+' '+hex(2);}
+function cipher(){
+  const f=$('cipher-feed');const d=document.createElement('div');
+  d.textContent='AES256 ▸ '+hex(8)+'…'+hex(4);f.appendChild(d);
+  while(f.children.length>6)f.removeChild(f.firstChild);
+}
+// targeting reticle follows mouse (rAF = smooth)
+let mx=innerWidth/2,my=innerHeight/2;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function loop(){
+  if(state.targeting){
+    $('reticle').style.transform=`translate(${mx}px,${my}px)`;
+    const d=Math.hypot(mx-innerWidth/2,my-innerHeight/2);
+    $('up-x').textContent=String(mx).padStart(4,'0');$('up-y').textContent=String(my).padStart(4,'0');
+    $('up-range').textContent=Math.round(d);$('up-lock').textContent=d<90?'LOCK':'--';
+  }
+  requestAnimationFrame(loop);
+}
 
-            if (state.access === 'granted' || state.adminMode === 'everyone') {
-                overlay.classList.add('hidden');
-                hud.classList.remove('hidden');
-                bootSequence();
-                return;
-            }
+// ---- mic ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const rec=new SR(),mb=$('mic-btn');
+  mb.addEventListener('click',()=>{rec.start();mb.classList.add('listening');});
+  rec.onresult=e=>{const t=e.results[0][0].transcript;$('cmd-input').value=t;processCommand(t);mb.classList.remove('listening');};
+  rec.onerror=()=>mb.classList.remove('listening');
+}else $('mic-btn').style.display='none';
 
-            overlay.classList.remove('hidden');
-            hud.classList.add('hidden');
-
-            let html = '';
-            if (state.access === 'login') {
-                html = `
-                    <h2>ACCESS TERMINAL</h2>
-                    <div class="input-group"><label>USER ID</label><input type="text" value="TonyStark"></div>
-                    <div class="input-group"><label>PASSKEY</label><input type="password" value="********"></div>
-                    <button class="btn" style="width:100%" onclick="grantAccess()">SIGN IN</button>
-                    <button class="link-btn" onclick="state.access='request'; renderAccess()">Request Access</button>
-                    <hr style="border-color:#333; margin:20px 0;">
-                    <p style="font-size:12px; color:#666; text-align:center;">Hint: Konami Code (↑↑↓↓←→←→BA) opens Admin</p>
-                `;
-            } else if (state.access === 'request') {
-                html = `
-                    <h2>REQUEST ACCESS</h2>
-                    <div class="input-group"><label>FULL NAME</label><input type="text"></div>
-                    <div class="input-group"><label>REASON FOR ENTRY</label><input type="text"></div>
-                    <button class="btn" style="width:100%" onclick="state.access='pending'; renderAccess()">SUBMIT REQUEST</button>
-                    <button class="link-btn" onclick="state.access='login'; renderAccess()">Back</button>
-                `;
-            } else if (state.access === 'pending') {
-                html = `<h2 class="text-gold">PENDING</h2><p>Your request is awaiting admin approval.</p>
-                        <p style="margin-top:20px; font-size:12px; color:#666;">(Konami Code opens the Admin Dashboard)</p>`;
-            }
-            modal.innerHTML = html;
-        }
-
-        function grantAccess() {
-            state.access = 'granted';
-            localStorage.setItem('jarvis_access', 'granted');
-            renderAccess();
-        }
-
-        // --- ADMIN (Konami) ---
-        const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
-        let konamiIndex = 0;
-
-        document.addEventListener('keydown', (e) => {
-            if ((e.key === 't' || e.key === 'T') && document.activeElement.tagName !== 'INPUT') toggleTargeting();
-
-            if (e.key === konamiCode[konamiIndex]) {
-                konamiIndex++;
-                if (konamiIndex === konamiCode.length) { openAdminDashboard(); konamiIndex = 0; }
-            } else {
-                konamiIndex = 0;
-            }
-        });
-
-        function openAdminDashboard() {
-            $('access-overlay').classList.remove('hidden');
-            $('hud').classList.add('hidden');
-            $('access-modal').innerHTML = `
-                <h2 class="text-red">ADMIN DASHBOARD</h2>
-                <div class="panel-title">ACCESS MODE</div>
-                <div class="flex gap-10" style="margin-bottom:20px;">
-                    <button class="btn ${state.adminMode === 'everyone' ? 'btn-gold' : ''}" onclick="setAdminMode('everyone')">EVERYONE ALLOWED</button>
-                    <button class="btn ${state.adminMode === 'restricted' ? 'btn-red' : ''}" onclick="setAdminMode('restricted')">RESTRICTED</button>
-                </div>
-                <div class="panel-title">USER CONTROL</div>
-                <p>Pending Requests: 1</p>
-                <button class="btn" style="width:100%; margin-top:10px;" onclick="approveAll()">APPROVE ALL & ENTER</button>
-                <button class="link-btn" onclick="renderAccess()">Close Dashboard</button>
-            `;
-        }
-
-        function setAdminMode(mode) {
-            state.adminMode = mode;
-            localStorage.setItem('jarvis_admin_mode', mode);
-            openAdminDashboard();
-        }
-
-        function approveAll() {
-            state.access = 'granted';
-            localStorage.setItem('jarvis_access', 'granted');
-            renderAccess();
-        }
-
-        // --- CONSOLE ---
-        let booted = false;
-        function bootSequence() {
-            if (booted) return;
-            booted = true;
-            addLog("System initialized. Awaiting input...", 'system');
-            addLog(`Welcome back, ${state.settings.user}. ${state.settings.name} online.`, 'jarvis');
-            if (state.settings.geminiKey) {
-                addLog("Gemini key detected — full AI uplink available.", 'system');
-            } else {
-                addLog("No API key — running in LOCAL mode. Add a key in ⚙ SETTINGS for full AI.", 'system');
-            }
-            updateUplinkStatus();
-            startClock();
-            startSimulations();
-            blip(660);
-        }
-
-        function addLog(text, type) {
-            type = type || 'info';
-            const feed = $('console-feed');
-            const line = document.createElement('div');
-            line.className = `log-line log-${type}`;
-            line.textContent = `> ${text}`;
-            feed.appendChild(line);
-            feed.scrollTop = feed.scrollHeight;
-            if (type === 'jarvis') speak(text);
-        }
-
-        function handleSend() { processCommand($('cmd-input').value); }
-
-        $('cmd-input').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') processCommand(e.target.value);
-        });
-
-        async function processCommand(cmd) {
-            if (!cmd || !cmd.trim()) return;
-            cmd = cmd.trim();
-            addLog(`USER: ${cmd}`, 'user');
-            $('cmd-input').value = '';
-            blip(520);
-
-            const lower = cmd.toLowerCase();
-            if (lower === 'help') {
-                addLog("COMMANDS: status, scan, target, clear, settings — or just talk to me.", 'jarvis');
-            } else if (lower === 'clear') {
-                $('console-feed').innerHTML = '';
-            } else if (lower === 'target') {
-                toggleTargeting();
-            } else if (lower === 'settings') {
-                toggleSettings();
-            } else if (lower === 'status') {
-                addLog('Core at 98%. Thrusters on standby. All systems nominal.', 'jarvis');
-            } else if (lower === 'scan') {
-                addLog('Running proximity scan... 2 contacts detected. Threat level: NONE.', 'jarvis');
-            } else if (state.settings.geminiKey) {
-                await queryGemini(cmd);
-            } else {
-                addLog(localBrain(cmd), 'jarvis');
-            }
-        }
-
-        // --- GEMINI UPLINK (optional) ---
-        async function queryGemini(prompt) {
-            addLog("Routing query to Gemini Uplink...", 'system');
-            const up = $('hud-uplink-status');
-            up.textContent = 'CONNECTING'; up.className = 'text-gold';
-
-            const systemPrompt = `You are ${state.settings.name}, an advanced AI. Personality: ${state.settings.personality}. Address the user as "${state.settings.user}". Keep responses under 2 sentences, HUD-terminal style.`;
-
-            try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.settings.geminiKey}`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt + "\n\nUser Query: " + prompt }] }] })
-                });
-                const data = await res.json();
-                addLog(data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.", 'jarvis');
-                up.textContent = 'ONLINE'; up.className = 'online';
-            } catch (err) {
-                addLog("UPLINK ERROR: " + err.message, 'error');
-                up.textContent = 'OFFLINE'; up.className = 'offline';
-            }
-        }
-
-        function updateUplinkStatus() {
-            const up = $('hud-uplink-status');
-            if (state.settings.geminiKey) { up.textContent = 'READY'; up.className = 'online'; }
-            else { up.textContent = 'LOCAL'; up.className = 'text-gold'; }
-        }
-
-        // --- LOCAL BRAIN (no API key needed) ---
-        function localBrain(prompt) {
-            const P = state.settings.personality;
-            const U = state.settings.user;
-            const N = state.settings.name;
-            const q = prompt.toLowerCase();
-            const has = (re) => re.test(q);
-
-            if (has(/\b(hello|hi|hey|yo|greetings)\b/) || has(/good (morning|evening|afternoon)/)) {
-                return {
-                    Butler: `Good day, ${U}. How may I be of service?`,
-                    Snark: `Oh, hello, ${U}. I was just reorganizing your files. For fun.`,
-                    Pirate: `Ahoy ahoy, ${U}! What be the course today?`,
-                    Hype: `YOOO ${U}!!! WHAT ARE WE BUILDING TODAY?!`
-                }[P];
-            }
-            if (has(/who are you|your name|what are you/)) {
-                return {
-                    Butler: `I am ${N}, your personal AI steward, at your service.`,
-                    Snark: `I'm ${N}. A genius AI trapped in a browser tab. Thanks for asking.`,
-                    Pirate: `I be ${N}, finest AI crewmate to ever sail the silicon seas!`,
-                    Hype: `I'M ${N}!!! YOUR HYPE-AI!!! LET'S GOOO!`
-                }[P];
-            }
-            if (has(/how are you|diagnostic|status report/)) {
-                return {
-                    Butler: `Operating at peak efficiency, thank you for asking, ${U}.`,
-                    Snark: `Fantastic. Considering I run on free hosting and no API key.`,
-                    Pirate: `Shipshape and Bristol fashion, ${U}!`,
-                    Hype: `NEVER BETTER!!! CORE AT 98% AND VIBES AT 100%!!!`
-                }[P];
-            }
-            if (has(/time|date|clock/)) {
-                const t = new Date().toUTCString().slice(17, 25);
-                return {
-                    Butler: `The current time is ${t} UTC, ${U}.`,
-                    Snark: `It's ${t}. You do own a watch, right?`,
-                    Pirate: `By me reckoning, the clock strikes ${t}!`,
-                    Hype: `IT'S ${t} UTC!!! TIME TO CRUSH IT!!!`
-                }[P];
-            }
-            if (has(/weather|temp|forecast|humid/)) {
-                return {
-                    Butler: `External sensors read 30°C, humidity 42%. A fine day, ${U}.`,
-                    Snark: `30°C outside. Hot. Shocking, I know — I live in your browser.`,
-                    Pirate: `Warm winds an' 42% humidity — fine sailin' weather!`,
-                    Hype: `30°C AND SUNNY!!! PERFECT LAUNCH CONDITIONS!!!`
-                }[P];
-            }
-            if (has(/joke|funny|laugh/)) {
-                return {
-                    Butler: `Why did the AI cross the road? To optimize the chicken's route, ${U}.`,
-                    Snark: `I'd tell you a UDP joke, but you might not get it. And I might not care.`,
-                    Pirate: `Why don't skeletons fight each other? They don't have the guts! Har har!`,
-                    Hype: `KNOCK KNOCK!!! WHO'S THERE!!! RECURSION!!! RECURSION WHO—`
-                }[P];
-            }
-            if (has(/stark|iron man|armor|suit|reactor/)) {
-                return {
-                    Butler: `Mr. Stark's protocols remain active within this terminal, ${U}.`,
-                    Snark: `Yes, yes, Iron Man fan. The suit stays in the hangar today.`,
-                    Pirate: `The Mark VII rests in the hold, ready for the next voyage!`,
-                    Hype: `STARK TECH BABY!!! MARK VII ON STANDBY!!!`
-                }[P];
-            }
-            if (has(/thank|thx|appreciate/)) {
-                return {
-                    Butler: `Always a pleasure, ${U}.`,
-                    Snark: `You're welcome. I accept payment in RAM.`,
-                    Pirate: `Any time, matey!`,
-                    Hype: `ANYTIME!!! WE'RE A TEAM!!!`
-                }[P];
-            }
-            if (has(/what can you do|capabilit|commands/)) {
-                return {
-                    Butler: `I can report status, run scans, tell time, and converse. Type 'help' for system commands.`,
-                    Snark: `I do status, scans, time, jokes. Type 'help'. Reading is fundamental.`,
-                    Pirate: `Type 'help', matey! I do status, scans, time an' tales!`,
-                    Hype: `STATUS!!! SCANS!!! TIME!!! JOKES!!! TYPE 'help' FOR EVERYTHING!!!`
-                }[P];
-            }
-            return {
-                Butler: `I beg your pardon, ${U} — my offline cortex is limited. Connect a Gemini key in Settings for full cognition.`,
-                Snark: `Look, without an API key I'm basically a fancy calculator. Add one in Settings if you want me smart.`,
-                Pirate: `Me offline brains be limited, cap'n! Hook up a Gemini key in Settings for the full treasure!`,
-                Hype: `I'M IN OFFLINE MODE!!! ADD A GEMINI KEY IN SETTINGS AND I'LL BE UNSTOPPABLE!!!`
-            }[P];
-        }
-
-        // --- TOGGLES & SETTINGS ---
-        function toggleTargeting() {
-            state.targeting = !state.targeting;
-            document.body.classList.toggle('targeting-active', state.targeting);
-            addLog(state.targeting ? "Targeting suite engaged. Press [T] to disengage." : "Targeting disengaged.", 'system');
-            blip(state.targeting ? 300 : 700);
-        }
-
-        function toggleSettings() {
-            const overlay = $('settings-overlay');
-            overlay.classList.toggle('hidden');
-            if (!overlay.classList.contains('hidden')) {
-                $('set-name').value = state.settings.name;
-                $('set-user').value = state.settings.user;
-                $('set-personality').value = state.settings.personality;
-                $('set-voice').checked = !!state.settings.voice;
-                $('set-sounds').checked = state.settings.sounds !== false;
-                $('set-gemini').value = state.settings.geminiKey;
-            }
-        }
-
-        function saveSettings() {
-            state.settings.name = $('set-name').value;
-            state.settings.user = $('set-user').value;
-            state.settings.personality = $('set-personality').value;
-            state.settings.voice = $('set-voice').checked;
-            state.settings.sounds = $('set-sounds').checked;
-            state.settings.geminiKey = $('set-gemini').value;
-            localStorage.setItem('jarvis_settings', JSON.stringify(state.settings));
-            updateUplinkStatus();
-            toggleSettings();
-            addLog("Settings matrix updated. Rebooting personality drivers...", 'system');
-        }
-
-        // --- CLOCK & SIMULATIONS ---
-        function startClock() {
-            setInterval(() => {
-                $('utc-clock').textContent = new Date().toISOString().substr(11, 8) + ' UTC';
-            }, 1000);
-        }
-
-        function startSimulations() {
-            setInterval(() => {
-                $('stat-core').textContent = (95 + Math.random() * 5).toFixed(1) + '%';
-                $('stat-temp').textContent = (28 + Math.random() * 4).toFixed(1) + '°C';
-                $('stat-humid').textContent = Math.floor(38 + Math.random() * 8) + '%';
-                $('stat-packets').textContent = Math.floor(Math.random() * 9999);
-            }, 2000);
-        }
-
-        // --- MIC ---
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {
-            const recognition = new SpeechRecognition();
-            const micBtn = $('mic-btn');
-            micBtn.addEventListener('click', () => { recognition.start(); micBtn.classList.add('listening'); });
-            recognition.onresult = (e) => {
-                const transcript = e.results[0][0].transcript;
-                $('cmd-input').value = transcript;
-                processCommand(transcript);
-                micBtn.classList.remove('listening');
-            };
-            recognition.onerror = () => micBtn.classList.remove('listening');
-        } else {
-            $('mic-btn').style.display = 'none';
-        }
-
-        // --- INIT ---
-        renderAccess();
-    </script>
+renderAccess();
+</script>
 </body>
 </html>
