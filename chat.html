@@ -1,464 +1,152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S. — Comms Channel v0.3</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #050a14;
-            --panel: rgba(10, 25, 45, 0.85);
-            --cyan: #00f3ff;
-            --blue: #0088ff;
-            --gold: #f2a900;
-            --red: #ff3366;
-            --green: #00ffcc;
-            --text: #e0e6ed;
-            --font-main: 'Share Tech Mono', monospace;
-            --font-head: 'Orbitron', sans-serif;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: var(--font-main);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding: 15px;
-            gap: 15px;
-            overflow: hidden;
-            background-image:
-                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-
-        .flex { display: flex; }
-        .gap-10 { gap: 10px; }
-        .hidden { display: none !important; }
-
-        /* --- HEADER --- */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--cyan);
-            padding-bottom: 10px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .logo { font-family: var(--font-head); font-size: 22px; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
-        .subtitle { font-size: 11px; color: var(--gold); letter-spacing: 3px; }
-
-        #uplink {
-            border: 1px solid var(--red);
-            color: var(--red);
-            padding: 8px 16px;
-            font-size: 13px;
-            letter-spacing: 2px;
-        }
-        #uplink[data-state="ONLINE"] { border-color: var(--green); color: var(--green); box-shadow: 0 0 12px rgba(0,255,204,0.3); }
-        #uplink[data-state="CONNECTING"] { border-color: var(--gold); color: var(--gold); animation: pulse 1.2s infinite; }
-
-        .btn {
-            background: transparent;
-            border: 1px solid var(--cyan);
-            color: var(--cyan);
-            padding: 10px 18px;
-            font-family: var(--font-head);
-            font-size: 12px;
-            cursor: pointer;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            text-decoration: none;
-            display: inline-block;
-            transition: 0.2s;
-        }
-        .btn:hover { background: var(--cyan); color: var(--bg); box-shadow: 0 0 15px var(--cyan); }
-
-        /* --- CHAT PANEL --- */
-        .chat-panel {
-            flex: 1;
-            min-height: 0;
-            background: var(--panel);
-            border: 1px solid rgba(0, 243, 255, 0.4);
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-        .chat-panel::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 12px; height: 12px;
-            border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan);
-        }
-        .chat-panel::after {
-            content: ''; position: absolute; bottom: 0; right: 0; width: 12px; height: 12px;
-            border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan);
-        }
-
-        .panel-title {
-            font-family: var(--font-head);
-            font-size: 12px;
-            color: var(--gold);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            padding-bottom: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            letter-spacing: 2px;
-        }
-
-        #chat {
-            flex: 1;
-            overflow-y: auto;
-            background: rgba(0,0,0,0.5);
-            border: 1px solid rgba(0, 243, 255, 0.15);
-            padding: 15px;
-            font-size: 15px;
-        }
-
-        .msg { margin-bottom: 12px; }
-        .who { display: flex; gap: 10px; align-items: baseline; }
-        .who .name { color: var(--gold); font-weight: bold; }
-        .who .time { color: #5a6b80; font-size: 11px; }
-        .body { color: var(--text); margin-top: 2px; overflow-wrap: break-word; white-space: pre-wrap; }
-
-        .msg.mine .name { color: var(--cyan); }
-        .msg.mine .body {
-            background: rgba(0, 243, 255, 0.07);
-            border-left: 2px solid var(--cyan);
-            padding: 6px 10px;
-            margin-top: 4px;
-        }
-
-        .msg.sys .name { color: var(--blue); }
-        .msg.sys .body { color: var(--blue); font-style: italic; font-size: 13px; }
-
-        .notice {
-            margin-top: 10px;
-            font-size: 11px;
-            color: var(--red);
-            letter-spacing: 1px;
-            text-align: center;
-            opacity: 0.8;
-        }
-
-        /* --- CONTROLS --- */
-        .controls {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            align-items: flex-end;
-        }
-        .control-group { display: flex; flex-direction: column; gap: 4px; }
-        .control-group label { font-size: 10px; color: var(--gold); letter-spacing: 2px; }
-        .control-group.grow { flex: 1; min-width: 240px; }
-
-        .control-group input {
-            background: rgba(0,0,0,0.7);
-            border: 1px solid var(--blue);
-            color: #fff;
-            padding: 11px;
-            font-family: var(--font-main);
-            font-size: 15px;
-        }
-        .control-group input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 8px rgba(0,243,255,0.4); }
-
-        .hash-wrap { display: flex; align-items: center; }
-        .hash-wrap span {
-            background: rgba(0, 136, 255, 0.2);
-            border: 1px solid var(--blue);
-            border-right: none;
-            color: var(--cyan);
-            padding: 11px 10px;
-        }
-        .hash-wrap input { flex: 1; width: 130px; }
-
-        .send-wrap { display: flex; gap: 8px; }
-        .send-wrap input { flex: 1; }
-
-        .mic-btn {
-            background: transparent;
-            border: 1px solid var(--gold);
-            color: var(--gold);
-            width: 46px;
-            font-size: 17px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .mic-btn:hover { background: var(--gold); color: var(--bg); }
-        .mic-btn.listening { background: var(--red); border-color: var(--red); color: #fff; animation: pulse 1s infinite; }
-
-        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-        @keyframes blink { 50% { opacity: 0; } }
-        .blink { animation: blink 1s step-end infinite; }
-
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
-        ::-webkit-scrollbar-thumb { background: var(--blue); }
-
-        @media (max-width: 720px) {
-            header { flex-direction: column; align-items: flex-start; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. — Comms Channel v0.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a14;--panel:rgba(10,25,45,.85);--cyan:#00f3ff;--blue:#0088ff;--gold:#f2a900;--red:#ff3366;--green:#00ffcc;--text:#e0e6ed;--font:'Share Tech Mono',monospace;--head:'Orbitron',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);height:100vh;display:flex;flex-direction:column;padding:14px;gap:12px;overflow:hidden;
+background-image:radial-gradient(ellipse at center,rgba(0,136,255,.08),transparent 70%),linear-gradient(rgba(0,243,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,243,255,.03) 1px,transparent 1px);background-size:auto,22px 22px,22px 22px}
+#scanlines{position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.flex{display:flex}.gap{gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--cyan);padding-bottom:10px;flex-wrap:wrap;gap:10px}
+.logo{font-family:var(--head);font-size:22px;color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
+.subtitle{font-size:10px;color:var(--gold);letter-spacing:3px}
+#uplink{border:1px solid var(--red);color:var(--red);padding:8px 16px;font-size:12px;letter-spacing:2px;transition:.3s}
+#uplink[data-state="ONLINE"]{border-color:var(--green);color:var(--green);box-shadow:0 0 14px rgba(0,255,204,.3)}
+#uplink[data-state="CONNECTING"]{border-color:var(--gold);color:var(--gold);animation:pulse 1.2s infinite}
+.btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);padding:10px 18px;font-family:var(--head);font-size:12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;text-decoration:none;display:inline-block;transition:.2s}
+.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 16px var(--cyan)}
+.btn:active{transform:scale(.96)}
+.chat-panel{flex:1;min-height:0;background:var(--panel);border:1px solid rgba(0,243,255,.4);padding:14px;display:flex;flex-direction:column;position:relative}
+.chat-panel::before,.chat-panel::after{content:'';position:absolute;width:12px;height:12px}
+.chat-panel::before{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.chat-panel::after{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.panel-title{font-family:var(--head);font-size:11px;color:var(--gold);letter-spacing:2px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:7px;margin-bottom:10px;display:flex;justify-content:space-between}
+#chat{flex:1;overflow-y:auto;background:rgba(0,0,0,.5);border:1px solid rgba(0,243,255,.15);padding:14px;font-size:14px}
+.msg{margin-bottom:12px;animation:slideIn .25s ease}
+.who{display:flex;gap:10px;align-items:baseline}
+.who .name{color:var(--gold);font-weight:bold}
+.who .time{color:#5a6b80;font-size:11px}
+.body{margin-top:2px;overflow-wrap:break-word;white-space:pre-wrap}
+.msg.mine .name{color:var(--cyan)}
+.msg.mine .body{background:rgba(0,243,255,.07);border-left:2px solid var(--cyan);padding:6px 10px;margin-top:4px}
+.msg.sys .name{color:var(--blue)}
+.msg.sys .body{color:var(--blue);font-style:italic;font-size:12px}
+.notice{margin-top:8px;font-size:10px;color:var(--red);letter-spacing:1px;text-align:center;opacity:.8}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.cg{display:flex;flex-direction:column;gap:4px}
+.cg label{font-size:9px;color:var(--gold);letter-spacing:2px}
+.cg input{background:rgba(0,0,0,.7);border:1px solid var(--blue);color:#fff;padding:11px;font-family:var(--font);font-size:14px;transition:.2s}
+.cg input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 10px rgba(0,243,255,.35)}
+.cg.grow{flex:1;min-width:220px}
+.hash-wrap{display:flex}
+.hash-wrap span{background:rgba(0,136,255,.2);border:1px solid var(--blue);border-right:none;color:var(--cyan);padding:11px 9px}
+.send-wrap{display:flex;gap:8px}.send-wrap input{flex:1}
+.mic-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);width:44px;font-size:16px;cursor:pointer;transition:.2s}
+.mic-btn:hover{background:var(--gold);color:var(--bg)}
+.mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes slideIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+.blink{animation:blink 1s step-end infinite}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:rgba(0,0,0,.3)}::-webkit-scrollbar-thumb{background:var(--blue)}
+</style>
 </head>
 <body>
-
-    <header>
-        <div>
-            <div class="logo">J.A.R.V.I.S.</div>
-            <div class="subtitle">COMMS CHANNEL // v0.3</div>
-        </div>
-        <div id="uplink" data-state="OFFLINE">UPLINK: OFFLINE</div>
-        <div class="flex gap-10">
-            <button class="btn" id="sound-btn">🔊 SOUND</button>
-            <a class="btn" href="index.html">← BACK TO HUD</a>
-        </div>
-    </header>
-
-    <main class="chat-panel">
-        <div class="panel-title"><span>CIPHER FEED // LIVE RELAY</span><span class="blink">▮</span></div>
-        <div id="chat"></div>
-        <div class="notice">⚠ PUBLIC RELAY — ANYONE ON THIS CHANNEL CAN READ MESSAGES. DO NOT TRANSMIT SECRETS OR API KEYS.</div>
-    </main>
-
-    <footer class="controls">
-        <div class="control-group">
-            <label>CALLSIGN</label>
-            <input id="name-input" placeholder="Guest" maxlength="24" autocomplete="off">
-        </div>
-        <div class="control-group">
-            <label>CHANNEL</label>
-            <div class="hash-wrap">
-                <span>#</span>
-                <input id="channel-input" placeholder="lounge" maxlength="32" autocomplete="off">
-            </div>
-        </div>
-        <div class="control-group grow">
-            <label>TRANSMISSION</label>
-            <div class="send-wrap">
-                <input id="text-input" placeholder="Type message… (Enter to send)" maxlength="500" autocomplete="off">
-                <button class="mic-btn" id="mic-btn" title="Voice input">🎤</button>
-                <button class="btn" id="send-btn">SEND</button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- MQTT LIBRARY (required — do not remove) -->
-    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-
-    <script>
-        // ==========================================
-        // J.A.R.V.I.S. COMMS CHANNEL v0.3
-        // Real-time chat over public MQTT brokers
-        // ==========================================
-
-        const chat = document.getElementById("chat");
-        const uplink = document.getElementById("uplink");
-        const channelInput = document.getElementById("channel-input");
-        const nameInput = document.getElementById("name-input");
-        const textInput = document.getElementById("text-input");
-        const sendBtn = document.getElementById("send-btn");
-        const micBtn = document.getElementById("mic-btn");
-        const soundBtn = document.getElementById("sound-btn");
-
-        // --- Persisted preferences ---
-        nameInput.value = localStorage.getItem("jarvis-callsign") || "";
-        channelInput.value = localStorage.getItem("jarvis-channel") || "lounge";
-
-        nameInput.addEventListener("input", () => localStorage.setItem("jarvis-callsign", nameInput.value));
-        channelInput.addEventListener("input", () => {
-            localStorage.setItem("jarvis-channel", channelInput.value);
-            switchChannel();
-        });
-
-        // --- Sound toggle ---
-        let soundEnabled = localStorage.getItem("jarvis-comms-sound") !== "0";
-        function renderSoundBtn() { soundBtn.textContent = soundEnabled ? "🔊 SOUND" : "🔇 MUTED"; }
-        soundBtn.addEventListener("click", () => {
-            soundEnabled = !soundEnabled;
-            localStorage.setItem("jarvis-comms-sound", soundEnabled ? "1" : "0");
-            renderSoundBtn();
-        });
-        renderSoundBtn();
-
-        // WebAudio ping (no audio files needed)
-        let audioCtx = null;
-        function ensureAudio() {
-            if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
-        }
-        document.addEventListener("click", ensureAudio, { once: true });
-        document.addEventListener("keydown", ensureAudio, { once: true });
-
-        function ping() {
-            if (!soundEnabled || !audioCtx) return;
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = "sine";
-            o.frequency.value = 880;
-            g.gain.setValueAtTime(0.07, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.18);
-            o.connect(g); g.connect(audioCtx.destination);
-            o.start(); o.stop(audioCtx.currentTime + 0.2);
-        }
-
-        // --- Broker failover list ---
-        const BROKERS = [
-            "wss://broker.emqx.io:8084/mqtt",
-            "wss://broker.hivemq.com:8884/mqtt",
-            "wss://mqtt.eclipseprojects.io:443/mqtt"
-        ];
-
-        let client = null;
-        let brokerIndex = 0;
-        let connected = false;
-        let closing = false;
-        let topic = topicFor(channelInput.value);
-        const seen = new Set();   // dedupe incoming messages
-        const myIds = new Set();  // track our own messages for styling
-
-        function topicFor(ch) {
-            ch = (ch || "lounge").trim().toLowerCase().replace(/[^a-z0-9\-_]/g, "-") || "lounge";
-            return "jarvis-site-comms/" + ch;
-        }
-
-        function setStatus(state) {
-            uplink.dataset.state = state;
-            uplink.innerHTML = "UPLINK: " + state;
-        }
-
-        function addLine(name, text, time, extra) {
-            const row = document.createElement("div");
-            row.className = "msg" + (extra ? " " + extra : "");
-            const who = document.createElement("div"); who.className = "who";
-            const n = document.createElement("span"); n.className = "name"; n.textContent = name;
-            const t = document.createElement("span"); t.className = "time"; t.textContent = time || "";
-            who.appendChild(n); who.appendChild(t);
-            const body = document.createElement("div"); body.className = "body"; body.textContent = text;
-            row.appendChild(who); row.appendChild(body);
-            chat.appendChild(row);
-            chat.scrollTop = chat.scrollHeight;
-        }
-
-        function system(text) { addLine("SYSTEM", text, "", "sys"); }
-
-        // --- Connection with failover ---
-        function connect() {
-            if (client) { try { client.end(true); } catch (e) {} }
-            setStatus("CONNECTING");
-            const url = BROKERS[brokerIndex];
-
-            client = mqtt.connect(url, {
-                clientId: "jarvis-" + Math.random().toString(16).slice(2, 10),
-                connectTimeout: 5000,
-                reconnectPeriod: 4000
-            });
-
-            client.on("connect", () => {
-                connected = true;
-                setStatus("ONLINE");
-                client.subscribe(topic);
-                system("Channel open: #" + channelInput.value + " via " + url.replace("wss://", "").split(":")[0]);
-            });
-
-            client.on("error", () => {
-                if (!connected) {
-                    brokerIndex = (brokerIndex + 1) % BROKERS.length;
-                    setTimeout(connect, 1200); // rotate to next broker
-                }
-            });
-
-            client.on("close", () => {
-                if (closing) return;
-                if (connected) {
-                    connected = false;
-                    setStatus("CONNECTING");
-                }
-            });
-
-            client.on("message", (t, payload) => {
-                if (t !== topic) return;
-                let m;
-                try { m = JSON.parse(payload.toString()); } catch (e) { return; }
-                if (!m || !m.id || seen.has(m.id)) return;
-                seen.add(m.id);
-                const mine = myIds.has(m.id);
-                addLine((m.name || "Guest") + (mine ? " (you)" : ""), m.text || "", m.time || "", mine ? "mine" : "");
-                if (!mine) ping();
-            });
-        }
-
-        // --- Channel switching (debounced) ---
-        let switchTimer = null;
-        function switchChannel() {
-            clearTimeout(switchTimer);
-            switchTimer = setTimeout(() => {
-                const newTopic = topicFor(channelInput.value);
-                if (newTopic === topic) return;
-                if (client && connected) {
-                    client.unsubscribe(topic);
-                    client.subscribe(newTopic);
-                }
-                topic = newTopic;
-                chat.innerHTML = "";
-                seen.clear();
-                system("Switched to #" + channelInput.value);
-            }, 400);
-        }
-
-        // --- Sending ---
-        function send() {
-            const text = textInput.value.trim();
-            if (!text) return;
-            if (!connected) { alert("Uplink not ready yet — check your internet connection."); return; }
-            const message = {
-                id: Math.random().toString(36).slice(2) + Date.now().toString(36),
-                name: nameInput.value.trim() || "Guest",
-                text: text,
-                time: new Date().toTimeString().slice(0, 8)
-            };
-            myIds.add(message.id);
-            client.publish(topic, JSON.stringify(message));
-            textInput.value = "";
-            textInput.focus();
-        }
-
-        sendBtn.addEventListener("click", send);
-        textInput.addEventListener("keydown", e => {
-            if (e.key === "Enter") { e.preventDefault(); send(); }
-        });
-
-        // --- Voice input (optional, hides if unsupported) ---
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRecognition) {
-            const recognition = new SpeechRecognition();
-            micBtn.addEventListener("click", () => {
-                recognition.start();
-                micBtn.classList.add("listening");
-            });
-            recognition.onresult = (e) => {
-                textInput.value = e.results[0][0].transcript;
-                micBtn.classList.remove("listening");
-                textInput.focus();
-            });
-            recognition.onerror = () => micBtn.classList.remove("listening");
-            recognition.onend = () => micBtn.classList.remove("listening");
-        } else {
-            micBtn.style.display = "none";
-        }
-
-        // Clean disconnect when leaving the page
-        window.addEventListener("beforeunload", () => {
-            closing = true;
-            if (client) { try { client.end(true); } catch (e) {} }
-        });
-
-        connect();
-    </script>
+<div id="scanlines"></div>
+<header>
+  <div><div class="logo">J.A.R.V.I.S.</div><div class="subtitle">COMMS CHANNEL // v0.4</div></div>
+  <div id="uplink" data-state="OFFLINE">UPLINK: OFFLINE</div>
+  <div class="flex gap">
+    <button class="btn" id="sound-btn">🔊 SOUND</button>
+    <a class="btn" href="index.html">← BACK TO HUD</a>
+  </div>
+</header>
+<main class="chat-panel">
+  <div class="panel-title"><span>CIPHER FEED // LIVE RELAY</span><span class="blink">▮</span></div>
+  <div id="chat"></div>
+  <div class="notice">⚠ PUBLIC RELAY — DO NOT TRANSMIT SENSITIVE DATA</div>
+</main>
+<footer class="controls">
+  <div class="cg"><label>CALLSIGN</label><input id="name-input" placeholder="Guest" maxlength="24" autocomplete="off"></div>
+  <div class="cg"><label>CHANNEL</label><div class="hash-wrap"><span>#</span><input id="channel-input" placeholder="lounge" maxlength="32" autocomplete="off"></div></div>
+  <div class="cg grow"><label>TRANSMISSION</label>
+    <div class="send-wrap">
+      <input id="text-input" placeholder="Type message… (Enter to send)" maxlength="500" autocomplete="off">
+      <button class="mic-btn" id="mic-btn">🎤</button>
+      <button class="btn" id="send-btn">SEND</button>
+    </div></div>
+</footer>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+const chat=document.getElementById("chat"),uplink=document.getElementById("uplink"),
+channelInput=document.getElementById("channel-input"),nameInput=document.getElementById("name-input"),
+textInput=document.getElementById("text-input"),sendBtn=document.getElementById("send-btn"),
+micBtn=document.getElementById("mic-btn"),soundBtn=document.getElementById("sound-btn");
+nameInput.value=localStorage.getItem("jarvis-callsign")||"";
+channelInput.value=localStorage.getItem("jarvis-channel")||"lounge";
+nameInput.addEventListener("input",()=>localStorage.setItem("jarvis-callsign",nameInput.value));
+channelInput.addEventListener("input",()=>{localStorage.setItem("jarvis-channel",channelInput.value);switchChannel();});
+let soundEnabled=localStorage.getItem("jarvis-comms-sound")!=="0";
+const renderSound=()=>soundBtn.textContent=soundEnabled?"🔊 SOUND":" MUTED";
+soundBtn.onclick=()=>{soundEnabled=!soundEnabled;localStorage.setItem("jarvis-comms-sound",soundEnabled?"1":"0");renderSound();};renderSound();
+let audioCtx=null;const ensureAudio=()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}};
+document.addEventListener("click",ensureAudio,{once:true});document.addEventListener("keydown",ensureAudio,{once:true});
+function ping(){if(!soundEnabled||!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.07,audioCtx.currentTime);
+g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.18);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.2);}
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt"];
+let client=null,brokerIndex=0,connected=false,closing=false,topic=topicFor(channelInput.value);
+const seen=new Set(),myIds=new Set();
+function topicFor(ch){ch=(ch||"lounge").trim().toLowerCase().replace(/[^a-z0-9\-_]/g,"-")||"lounge";return "jarvis-site-comms/"+ch;}
+function setStatus(s){uplink.dataset.state=s;uplink.innerHTML="UPLINK: "+s;}
+function addLine(name,text,time,extra){const row=document.createElement("div");row.className="msg"+(extra?" "+extra:"");
+const who=document.createElement("div");who.className="who";
+const n=document.createElement("span");n.className="name";n.textContent=name;
+const t=document.createElement("span");t.className="time";t.textContent=time||"";
+who.appendChild(n);who.appendChild(t);
+const b=document.createElement("div");b.className="body";b.textContent=text;
+row.appendChild(who);row.appendChild(b);chat.appendChild(row);chat.scrollTop=chat.scrollHeight;}
+function system(t){addLine("SYSTEM",t,"","sys");}
+function connect(){
+  if(client){try{client.end(true)}catch(e){}}
+  setStatus("CONNECTING");
+  const url=BROKERS[brokerIndex];
+  client=mqtt.connect(url,{clientId:"jarvis-"+Math.random().toString(16).slice(2,10),connectTimeout:5000,reconnectPeriod:4000});
+  client.on("connect",()=>{connected=true;setStatus("ONLINE");client.subscribe(topic);
+    system("Channel open: #"+channelInput.value+" via "+url.replace("wss://","").split(":")[0]);});
+  client.on("error",()=>{if(!connected){brokerIndex=(brokerIndex+1)%BROKERS.length;setTimeout(connect,1200);}});
+  client.on("close",()=>{if(!closing&&connected){connected=false;setStatus("CONNECTING");}});
+  client.on("message",(t,payload)=>{if(t!==topic)return;let m;try{m=JSON.parse(payload.toString())}catch(e){return;}
+    if(!m||!m.id||seen.has(m.id))return;seen.add(m.id);
+    const mine=myIds.has(m.id);
+    addLine((m.name||"Guest")+(mine?" (you)":""),m.text||"",m.time||"",mine?"mine":"");
+    if(!mine)ping();});
+}
+let switchTimer=null;
+function switchChannel(){clearTimeout(switchTimer);switchTimer=setTimeout(()=>{
+  const nt=topicFor(channelInput.value);if(nt===topic)return;
+  if(client&&connected){client.unsubscribe(topic);client.subscribe(nt);}
+  topic=nt;chat.innerHTML="";seen.clear();system("Switched to #"+channelInput.value);},400);}
+function send(){const text=textInput.value.trim();if(!text)return;
+  if(!connected){alert("Uplink not ready yet — check your internet connection.");return;}
+  const message={id:Math.random().toString(36).slice(2)+Date.now().toString(36),
+    name:nameInput.value.trim()||"Guest",text:text,time:new Date().toTimeString().slice(0,8)};
+  myIds.add(message.id);client.publish(topic,JSON.stringify(message));textInput.value="";textInput.focus();}
+sendBtn.addEventListener("click",send);
+textInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send();}});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const rec=new SR();micBtn.addEventListener("click",()=>{rec.start();micBtn.classList.add("listening");});
+rec.onresult=e=>{textInput.value=e.results[0][0].transcript;micBtn.classList.remove("listening");textInput.focus();};
+rec.onerror=()=>micBtn.classList.remove("listening");rec.onend=()=>micBtn.classList.remove("listening");
+}else micBtn.style.display="none";
+window.addEventListener("beforeunload",()=>{closing=true;if(client){try{client.end(true)}catch(e){}}});
+connect();
+</script>
 </body>
 </html>
